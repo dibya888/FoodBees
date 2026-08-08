@@ -1,0 +1,8 @@
+{
+  "name": "foodbees",
+  "version": "1.0.0",
+  "description": "FoodBees site (PHP project). Node settings for tooling.",
+  "engines": {
+    "node": ">=18"
+  }
+}
