@@ -145,8 +145,8 @@ body{
 		echo "<script>swal({title: '" . addslashes($login_error) . "', icon: 'error', timer: 3000, button: false});</script>";
 	}
 
-          <li><a style="font-weight: bold; color: deepskyblue;" href="donor.php">Registration for Donor</a></li>
-          <li><a style="font-weight: bold; color: deepskyblue;" href="volunteer.php">Registration for Volunteer</a></li>
+		  <li><a style="font-weight: bold; color: deepskyblue;" href="donor.php"><i class="fa fa-user-plus" aria-hidden="true"></i> &nbsp;Registration for Donor</a></li>
+		  <li><a style="font-weight: bold; color: deepskyblue;" href="volunteer.php"><i class="fa fa-users" aria-hidden="true"></i> &nbsp;Registration for Volunteer</a></li>
         </ul>
       </li>
 						<li><a class="nav-link" href="index.html">CONTACT US</a></li>
@@ -182,3 +182,12 @@ body{
 
 </body>
 </html>
+<script>
+if (location.protocol === 'file:') {
+	if (typeof swal === 'function') {
+		swal({title: 'Open via PHP server', text: 'To use registration pages, serve this folder with PHP (e.g. run: php -S localhost:8000) and open http://localhost:8000', icon: 'info', button: 'OK'});
+	} else {
+		alert('Open via PHP server: run php -S localhost:8000 and open http://localhost:8000');
+	}
+}
+</script>
