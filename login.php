@@ -1,3 +1,30 @@
+<?php
+session_start();
+include_once("connection.php");
+
+$login_error = '';
+if (isset($_POST['submit'])) {
+	$user = trim($_POST['username']);
+	$pass = $_POST['password'];
+
+	$stmt = $conn->prepare("SELECT id, username, password FROM admin WHERE username = ?");
+	$stmt->bind_param('s', $user);
+	$stmt->execute();
+	$res = $stmt->get_result();
+
+	if ($res && $res->num_rows === 1) {
+		$record = $res->fetch_assoc();
+		if (password_verify($pass, $record['password'])) {
+			$_SESSION['user_name'] = $record['username'];
+			$_SESSION['user_id'] = $record['id'];
+			header('Location: admindash.php');
+			exit();
+		}
+	}
+
+	$login_error = 'Username or Password is Incorrect';
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -88,50 +115,8 @@ body{
 </head>
 <body>
 
-	<?php
-        include_once("connection.php");
-        
-   
-          session_start();
-
-	
-        
-        if(isset($_POST['submit'])){
-            $user = $_POST['username'];
-            $pass = $_POST['password'];
-           
-            
-            $sql = "SELECT id,username,password FROM admin
-                           WHERE username='$user'";
-            
-            $res = mysqli_query($conn,$sql);
-            $count=mysqli_num_rows($res);
-            $record = mysqli_fetch_assoc($res); 
-            $hash = $record['password'];
-            if(password_verify($pass, $hash)){
-                $_SESSION['user_name']=$record['username'];
-                $_SESSION['user_id']=$record['id'];
-              
-               
-                header('location: admindash.php');
-            }
-            
-            else{
-               echo"<script>swal({
-                    title: 'Username or Password is Incorrect',
-                    text: 'Thank You',
-                    icon: 'error',
-                    timer: 3000,
-                    button: false,
-                });</script>";
-            }
-            
-        }
-        
-        
-        
-        
-        ?>
+    
+    
 	
 	<header style="background-color: black;">
 		<div class="container">
@@ -155,6 +140,11 @@ body{
         <a style="text-decoration-line: none;" class="dropdown-toggle" data-toggle="dropdown" href="#">REGISTRATION
         <span class="caret"></span></a>
         <ul class="dropdown-menu" style="line-height: 2; background-color: black;">
+	<?php
+	if (!empty($login_error)) {
+		echo "<script>swal({title: '" . addslashes($login_error) . "', icon: 'error', timer: 3000, button: false});</script>";
+	}
+
           <li><a style="font-weight: bold; color: deepskyblue;" href="donor.php">Registration for Donor</a></li>
           <li><a style="font-weight: bold; color: deepskyblue;" href="volunteer.php">Registration for Volunteer</a></li>
         </ul>

@@ -1,3 +1,11 @@
+<?php
+session_start();
+if (empty($_SESSION['user_name'])) {
+  header('Location: login.php');
+  exit();
+}
+$username = $_SESSION['user_name'];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,20 +71,7 @@ div.content {
   </style>
 </head>
 <body>
-  <?php
-    session_start();
-   
-    $username = $_SESSION['user_name'];
-    
-    if($username == true){
-        
-    }
-    
-    else{
-        header("location: login.php");
-    }
-
-?>
+  
 
 <div class="sidebar">
   <a class="" href="admindash.php">Donor List</a>

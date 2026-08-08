@@ -1,3 +1,11 @@
+<?php
+session_start();
+if (empty($_SESSION['user_name'])) {
+  header('Location: login.php');
+  exit();
+}
+$username = $_SESSION['user_name'];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,20 +71,7 @@ div.content {
   </style>
 </head>
 <body>
-  <?php
-    session_start();
-   
-    $username = $_SESSION['user_name'];
-    
-    if($username == true){
-        
-    }
-    
-    else{
-        header("location: login.php");
-    }
-
-?>
+  
 
 <div class="sidebar">
   <a class="" href="admindash.php">Donor List</a>
@@ -112,31 +107,20 @@ div.content {
 </div>
 
 <?php
-        include_once("connection.php");
-        
-        
-        if(isset($_POST['sub'])){
-            $user = $_POST['username'];
-            $pass = password_hash($_POST['password'],PASSWORD_DEFAULT);
-            $userid = $_SESSION['user_id'];
-            
-            $sql = "Update admin SET username='$user',password='$pass' WHERE id='$userid'";
-            
-            $res = mysqli_query($conn,$sql);
-            echo"<script>swal({
-                    title: 'Username or Password Changed Successfully',
-                    text: 'Thank You',
-                    icon: 'success',
-                    timer: 3000,
-                    button: false,
-                });</script>";
-    
-            
-        }
-        
-        
-        
-        
-        ?>
+  include_once("connection.php");
+
+  if(isset($_POST['sub'])){
+      $user = $_POST['username'];
+      $pass = password_hash($_POST['password'],PASSWORD_DEFAULT);
+      $userid = $_SESSION['user_id'];
+
+      $stmt = $conn->prepare("UPDATE admin SET username = ?, password = ? WHERE id = ?");
+      $stmt->bind_param('ssi', $user, $pass, $userid);
+      $stmt->execute();
+
+      echo "<script>swal({title: 'Username or Password Changed Successfully', icon: 'success', timer: 3000, button: false});</script>";
+  }
+
+  ?>
 </body>
 </html>

@@ -1,3 +1,11 @@
+<?php
+session_start();
+if (empty($_SESSION['user_name'])) {
+  header('Location: login.php');
+  exit();
+}
+$username = $_SESSION['user_name'];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,21 +71,7 @@ div.content {
   </style>
 </head>
 <body>
-  <?php
-    session_start();
-   
-    $username = $_SESSION['user_name'];
-    
-    if($username == true){
-        
-    }
-    
-    else{
-        header("location: login.php");
-    }
-
-?>
-
+  
 <div class="sidebar">
   <a class="" href="admindash.php">Donor List</a>
   <a href="volunteer_list.php">Volunteer List</a>
@@ -92,27 +86,22 @@ div.content {
   
 
         <?php
-        
+        include_once("connection.php");
 
+        $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+        $stmt = $conn->prepare("SELECT nid FROM donor WHERE id = ?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $result = $res ? $res->fetch_assoc() : null;
 
-       include_once("connection.php");
-
-         
-        $sql = "SELECT * FROM donor WHERE id = '{$_GET['id']}' ";
-        $rim = mysqli_query($conn,$sql);
-      
-         $result = mysqli_fetch_assoc($rim);
+        if ($result) {
+            echo '<div style="text-align: center;"><embed src="nid/' . htmlspecialchars($result['nid'], ENT_QUOTES) . '" width="800px" height="800px" /></div>';
+        } else {
+            echo '<p style="text-align:center;color:red;">Document not found.</p>';
+        }
 
         ?>
-        <div style="text-align: center;">
-          <embed src="nid/<?php echo $result['nid'] ?>" width="800px" height="800px" />
-        </div>
-          
-        <?php
-      
-
-
-     ?>
     
 </div>
 </body>
