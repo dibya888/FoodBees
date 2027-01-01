@@ -97,9 +97,9 @@
             </div>
 
             <div class="form-group full">
-              <label class="form-label" for="nid">National Identity Card (NID) PDF *</label>
+              <label class="form-label" for="nid">National Identity Card (NID) PDF * (Max 2 MB, stored &le; 1 MB)</label>
               <input class="input" id="nid" name="nid" type="file" accept=".pdf,application/pdf" required>
-              <span class="form-hint">Upload the official PDF copy of your Bangladesh NID (available from the Election Commission portal).</span>
+              <span class="form-hint">Upload the official PDF copy of your Bangladesh NID (under 2 MB). It is losslessly compressed without quality loss and stored privately for Admin review only.</span>
             </div>
           </div>
 
@@ -157,6 +157,11 @@
       e.preventDefault();
       if (document.getElementById('password').value !== document.getElementById('confirmPassword').value) {
         FoodBees.showToast('Passwords do not match.', 'error');
+        return;
+      }
+      const nidInput = document.getElementById('nid');
+      if (nidInput.files[0] && nidInput.files[0].size > 2 * 1024 * 1024) {
+        FoodBees.showToast('NID PDF must be smaller than 2 MB.', 'error');
         return;
       }
       regBtn.disabled = true;

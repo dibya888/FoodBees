@@ -20,13 +20,13 @@ function fileFilter(_req, file, cb) {
   return cb(new Error('Unexpected upload field.'));
 }
 
-// Memory storage so uploaded files are persisted directly in Postgres / SQLite
-// (survives Render Free Tier ephemeral restarts cleanly)
+// Memory storage so uploaded files are persisted directly in Postgres / SQLite.
+// NID PDFs are further capped at 2 MB intake and losslessly compressed to <= 1 MB stored.
 const upload = multer({
   storage: multer.memoryStorage(),
   fileFilter,
   limits: {
-    fileSize: 6 * 1024 * 1024, // 6 MB max per file
+    fileSize: 4 * 1024 * 1024, // 4 MB max for photos; NID PDFs enforced at 2 MB intake / 1 MB stored
     files: 2,
   },
 });

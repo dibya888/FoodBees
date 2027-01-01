@@ -168,12 +168,17 @@
             </p>
             <form id="reuploadVolNid" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
               <input class="input" type="file" name="nid" accept=".pdf,application/pdf" required style="max-width:300px;">
-              <button type="submit" class="btn btn-primary btn-sm">Re-upload NID PDF</button>
+              <button type="submit" class="btn btn-primary btn-sm">Re-upload NID PDF (Max 2 MB)</button>
             </form>
           </div>
         `;
         document.getElementById('reuploadVolNid').addEventListener('submit', async (e) => {
           e.preventDefault();
+          const f = e.target.querySelector('input[name="nid"]').files[0];
+          if (f && f.size > 2 * 1024 * 1024) {
+            FoodBees.showToast('NID PDF must be smaller than 2 MB.', 'error');
+            return;
+          }
           try {
             const res = await FoodBees.api('/api/auth/reupload-nid', { method: 'POST', body: new FormData(e.target) });
             FoodBees.showToast(res.message);

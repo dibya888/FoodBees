@@ -12,6 +12,7 @@ const {
 } = require('./db');
 const { createSession, destroySession, requireApiRole, requireVerified } = require('./auth');
 const { upload } = require('./uploads');
+const { compressNidPdf } = require('./pdfCompress');
 
 const router = express.Router();
 const CATEGORIES = ['cooked_food', 'dry_food', 'clothes', 'other'];
@@ -173,11 +174,18 @@ router.post(
       return res.status(409).json({ error: 'An account with this email or phone number already exists.' });
     }
 
+    let compressedNid;
+    try {
+      compressedNid = await compressNidPdf(nidFile.buffer);
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+
     const nidKey = await saveFile({
       kind: 'nid',
       mimeType: 'application/pdf',
       originalName: nidFile.originalname,
-      buffer: nidFile.buffer,
+      buffer: compressedNid.buffer,
     });
 
     let avatarKey = '';
@@ -280,12 +288,19 @@ router.post(
     if (!req.file) {
       return res.status(400).json({ error: 'Please upload a valid NID PDF file.' });
     }
+    let compressedNid;
+    try {
+      compressedNid = await compressNidPdf(req.file.buffer);
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+
     const oldNid = req.auth.user.nid_path;
     const newNidKey = await saveFile({
       kind: 'nid',
       mimeType: 'application/pdf',
       originalName: req.file.originalname,
-      buffer: req.file.buffer,
+      buffer: compressedNid.buffer,
     });
 
     await execute(
