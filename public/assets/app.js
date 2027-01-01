@@ -235,7 +235,7 @@ window.FoodBees = (() => {
             </div>
           </div>
           <div class="footer-meta">
-            <span>FOODBEES BANGLADESH &mdash; WEB LOGISTICS NETWORK</span>
+            <span>FOODBEES &mdash; A WEB APPLICATION FOR DISTRIBUTING THE LEFTOVER FOOD TO UNDERPRIVILEGED PEOPLE OF DHAKA CITY</span>
             <span>COLLECTION &middot; CONSERVATION &middot; DISTRIBUTION</span>
           </div>
         </div>

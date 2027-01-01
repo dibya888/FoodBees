@@ -38,7 +38,11 @@ async function logEvent(donationId, actorRole, actorName, status, note = '') {
 // ---------- Public Endpoints ----------
 
 router.get('/health', (_req, res) => {
-  res.json({ ok: true, service: 'FoodBees Web Platform', database: isPostgres ? 'postgresql' : 'sqlite' });
+  res.json({
+    ok: true,
+    service: 'FoodBees: A Web Application for Distributing the Leftover Food to Underprivileged People of Dhaka City',
+    database: isPostgres ? 'postgresql' : 'sqlite',
+  });
 });
 
 router.get(

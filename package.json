@@ -1,7 +1,7 @@
 {
   "name": "foodbees",
   "version": "2.0.0",
-  "description": "FoodBees — Web-based food rescue, conservation, and redistribution platform for Bangladesh",
+  "description": "FoodBees: A Web Application for Distributing the Leftover Food to Underprivileged People of Dhaka City",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
