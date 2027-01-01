@@ -1,45 +1,46 @@
-# FoodBees
+# FoodBees — Web Food Rescue Platform
 
-__*Website Overview*__
-(Click the picture below)
-[![Watch the website overview](https://s5.gifyu.com/images/SRDUo.png)](https://youtu.be/WWkuMtKqTQg)
+FoodBees is a web-based non-profit food rescue, conservation, and redistribution system built for Bangladesh. Everything runs directly in the browser — **no mobile app required**.
 
-## Node.js LTS configuration
+## Core Workflow
 
-This project does not ship a heavy Node toolchain, but to standardize local tooling use the latest Node.js LTS.
+1. **Registration & Admin NID Verification**: Donors and volunteers register online and upload their Bangladesh NID PDF. Admins inspect NID documents securely inside the Admin Control Center and approve or reject accounts.
+2. **Items Collection**: Verified donors post surplus cooked food, dry staples, or clothes with pickup location, Dhaka area, estimated servings, hygiene notes, and safe consumption window.
+3. **Processing & Conservation**: Verified volunteers claim open pickups, collect items, inspect hygiene/freshness/packaging, and log conservation checks.
+4. **Rapid Distribution**: Volunteers distribute meals to underprivileged communities and log location + people served, automatically updating live homepage and donor impact statistics.
 
-- Use `nvm` to install and use the latest LTS:
+## Quick Start (Local)
+
+Requires **Node.js 22.5+** (tested on Node.js 24 LTS).
 
 ```bash
-nvm install --lts
-nvm use --lts
+npm install
+npm start
 ```
 
-- The repository includes `.nvmrc` and `.node-version` set to `lts/*` and a GitHub Actions workflow that uses `lts/*`.
+Open **http://localhost:3000** in your browser.
 
-## Deploying to Render (PHP site)
+- **With `DATABASE_URL` set** (in `.env` or host environment): connects to **Neon PostgreSQL** and stores all records, sessions, NID PDFs, and photos persistently in Postgres.
+- **Without `DATABASE_URL`**: automatically uses a local SQLite database (`data/foodbees.db`) with zero setup.
 
-Quick options:
+### Demo Accounts (Seeded Automatically on First Boot)
 
-- Quick (testing): use Render Web Service with the PHP built-in server start command.
-- Recommended (production-like): push a `Dockerfile` (provided) and use Render's Docker/Service deploy.
+| Role | Identifier | Password | Status |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin123` | Active |
+| **Verified Donor** | `donor@foodbees.org` | `donor123` | Approved |
+| **Pending Donor** | `pending.donor@foodbees.org` | `donor123` | Pending NID Review |
+| **Verified Volunteer** | `volunteer@foodbees.org` | `volunteer123` | Approved |
+| **Pending Volunteer** | `pending.vol@foodbees.org` | `volunteer123` | Pending NID Review |
 
-Steps to deploy (quick method using built-in PHP server):
+## Deploying on Render Free Tier + Neon PostgreSQL
 
-1. Create a Render account and connect your GitHub account.
-2. In Render, choose **New** → **Web Service** and select this repository and the `master` branch.
-3. For **Environment**, choose `Web Service`.
-4. Set **Build Command**: leave empty.
-5. Set **Start Command**: `php -S 0.0.0.0:$PORT -t .`
-6. Add environment variables (in Render dashboard) matching your database:
-	- `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, optionally `DB_PORT`.
-7. Deploy — Render will provide a public URL when ready.
+Because Render's Free Tier has an ephemeral disk, FoodBees stores **all tables, sessions, NID PDFs, and uploaded photos inside Neon PostgreSQL** when `DATABASE_URL` is configured—so nothing is lost across restarts or redeploys.
 
-Notes:
-- The PHP built-in server is OK for testing; for production use the provided `Dockerfile` that runs the app under Apache.
-- Uploaded files (image/ and nid/) need writable storage. Render's persistent disks may require a paid plan — for production use S3 or another object store and update the upload logic to store files there.
-
-If you want, I can:
-- Add code to store uploads in S3 (or another object store) and patch the upload paths.
-- Configure a Render service using the `Dockerfile` (create a Render web service entry in your account and point it to this repo).
-
+1. Create a free PostgreSQL database at [neon.tech](https://neon.tech) and copy your **Connection String** (`postgresql://...`).
+2. Create a **New Web Service** on Render connected to this repository (either **Docker** using the included `Dockerfile`, or **Node** with `npm install` / `npm start`).
+3. In Render **Environment Variables**, add:
+   - `DATABASE_URL` = your Neon PostgreSQL connection string
+   - `NODE_ENV` = `production`
+   - `ADMIN_DEFAULT_PASSWORD` = *(optional)* strong initial password for the `admin` account
+4. Deploy — tables and initial data initialize automatically on first boot.

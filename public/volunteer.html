@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Dispatch Desk — FoodBees</title>
+  <link rel="icon" type="image/png" href="/image/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <section class="workspace-bar">
+    <div class="container">
+      <div class="workspace-head">
+        <div>
+          <div class="kicker">Volunteer Dispatch</div>
+          <h1 id="volTitle">Volunteer Desk</h1>
+          <p id="volSubtitle">Claim open surplus pickups, log conservation checks, and complete deliveries.</p>
+        </div>
+        <div id="verifyBadge"></div>
+      </div>
+
+      <div class="metric-strip">
+        <div class="metric-cell"><div class="m-val" id="kpiAvailable" style="color:var(--honey-ink);">0</div><div class="m-lbl">Open Pickups</div></div>
+        <div class="metric-cell"><div class="m-val" id="kpiActive">0</div><div class="m-lbl">My Active Missions</div></div>
+        <div class="metric-cell"><div class="m-val" id="kpiCompleted">0</div><div class="m-lbl">Deliveries Completed</div></div>
+        <div class="metric-cell"><div class="m-val" id="kpiServed" style="color:var(--forest);">0</div><div class="m-lbl">People Served by You</div></div>
+      </div>
+
+      <div class="tab-bar" id="volTabs">
+        <button class="tab-item active" data-tab="available">Available Pickups <span class="tab-badge" id="cntAvailable">0</span></button>
+        <button class="tab-item" data-tab="active">My Active Missions <span class="tab-badge" id="cntActive">0</span></button>
+        <button class="tab-item" data-tab="completed">Completed History <span class="tab-badge" id="cntCompleted">0</span></button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container workspace-body">
+    <div id="verifyBanner"></div>
+
+    <div id="availableFilters" class="filter-toolbar">
+      <select class="input" id="filterArea"></select>
+      <select class="input" id="filterCategory">
+        <option value="all">All Categories</option>
+        <option value="cooked_food">Cooked Food</option>
+        <option value="dry_food">Dry Groceries</option>
+        <option value="clothes">Clothes &amp; Blankets</option>
+        <option value="other">Other Essentials</option>
+      </select>
+      <button class="btn btn-outline btn-sm" type="button" onclick="loadOverview()">Refresh Board</button>
+    </div>
+
+    <div class="record-stack" id="volList">
+      <div class="empty-box">Loading dispatch board...</div>
+    </div>
+  </main>
+
+  <!-- Conservation Check Modal -->
+  <div class="modal-backdrop" id="conserveModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>Stage 02 — Conservation &amp; Hygiene Check</h3>
+        <button class="modal-close" type="button" onclick="closeModals()" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="conserveForm">
+          <input type="hidden" id="conserveDonationId">
+          <div class="form-group">
+            <label class="form-label" for="conservationNotes">Food Safety, Temperature &amp; Packaging Notes *</label>
+            <textarea class="input" id="conservationNotes" required placeholder="e.g. Inspected freshness and aroma, packed in sealed food-grade containers, kept in insulated carrier."></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Confirm Conserved</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribution Completion Modal -->
+  <div class="modal-backdrop" id="distributeModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>Stage 03 — Log Community Distribution</h3>
+        <button class="modal-close" type="button" onclick="closeModals()" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="distributeForm">
+          <input type="hidden" id="distDonationId">
+          <div class="form-group">
+            <label class="form-label" for="distLocation">Distribution Area / Community Location *</label>
+            <input class="input" id="distLocation" required placeholder="e.g. Kuril Flyover, Korail Community, Nadda Gate">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="distPeople">Number of People Served *</label>
+            <input class="input" id="distPeople" type="number" min="1" max="5000" required placeholder="e.g. 45">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="distNotes">Delivery Notes (Optional)</label>
+            <textarea class="input" id="distNotes" placeholder="Note community feedback or observations..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Complete Distribution</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="/assets/app.js"></script>
+  <script>
+    FoodBees.initNavbar('/volunteer');
+    FoodBees.initFooter();
+    FoodBees.populateAreaSelect(document.getElementById('filterArea'), true, 'all');
+
+    let state = { user: null, available: [], active: [], completed: [], tab: 'available' };
+
+    window.closeModals = () => {
+      document.getElementById('conserveModal').classList.remove('open');
+      document.getElementById('distributeModal').classList.remove('open');
+    };
+
+    document.querySelectorAll('#volTabs .tab-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#volTabs .tab-item').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tab = btn.dataset.tab;
+        document.getElementById('availableFilters').style.display = state.tab === 'available' ? 'flex' : 'none';
+        renderTab();
+      });
+    });
+
+    document.getElementById('filterArea').addEventListener('change', loadOverview);
+    document.getElementById('filterCategory').addEventListener('change', loadOverview);
+
+    function renderVerificationBanner(u) {
+      const badge = document.getElementById('verifyBadge');
+      const banner = document.getElementById('verifyBanner');
+      badge.innerHTML = `<span class="status-pill status-${FoodBees.esc(u.verification_status)}">NID ${FoodBees.esc(u.verification_status)}</span>`;
+
+      if (u.verification_status === 'approved') {
+        banner.innerHTML = '';
+        return;
+      }
+
+      if (u.verification_status === 'pending') {
+        banner.innerHTML = `
+          <div class="notice">
+            <strong>Volunteer Account Pending Admin NID Verification</strong>
+            <p style="margin:4px 0 0;font-size:0.88rem;color:var(--ink-2);">
+              You can inspect open pickups below. Claiming and delivering missions unlocks immediately once an Admin approves your NID PDF.
+            </p>
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div class="notice notice-danger">
+            <strong>NID Verification Rejected</strong>
+            <p style="margin:4px 0 12px;font-size:0.88rem;">
+              Reason: ${FoodBees.esc(u.rejection_reason || 'Please upload a clearer official Bangladesh NID PDF.')}
+            </p>
+            <form id="reuploadVolNid" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input class="input" type="file" name="nid" accept=".pdf,application/pdf" required style="max-width:300px;">
+              <button type="submit" class="btn btn-primary btn-sm">Re-upload NID PDF</button>
+            </form>
+          </div>
+        `;
+        document.getElementById('reuploadVolNid').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            const res = await FoodBees.api('/api/auth/reupload-nid', { method: 'POST', body: new FormData(e.target) });
+            FoodBees.showToast(res.message);
+            loadOverview();
+          } catch (err) {
+            FoodBees.showToast(err.message, 'error');
+          }
+        });
+      }
+    }
+
+    function renderTab() {
+      const list = document.getElementById('volList');
+      const isVerified = state.user && state.user.verification_status === 'approved';
+
+      if (state.tab === 'available') {
+        if (!state.available.length) {
+          list.innerHTML = '<div class="empty-box">No open pickups match your current filter.</div>';
+          return;
+        }
+        list.innerHTML = state.available.map((d) => `
+          <article class="record-card">
+            <div class="record-head">
+              <div style="display:flex;gap:14px;align-items:flex-start;">
+                ${d.photo_path ? `<img class="record-thumb" src="/uploads/photos/${FoodBees.esc(d.photo_path)}" alt="Donation">` : ''}
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <span class="status-pill status-pending">${FoodBees.timeUntil(d.expires_at)}</span>
+                    <span class="tag">${FoodBees.esc(FoodBees.CATEGORY_LABELS[d.category] || d.category)}</span>
+                    <span class="tag">${FoodBees.esc(d.area)}</span>
+                  </div>
+                  <h3 class="record-title">${FoodBees.esc(d.title)}</h3>
+                  <div class="meta-row">
+                    <span><strong>Donor:</strong> ${FoodBees.esc(d.donor_organization || (d.donor_first_name + ' ' + (d.donor_last_name || '')))}</span>
+                    <span><strong>Quantity:</strong> ${FoodBees.esc(d.quantity_desc)} (~${d.estimated_servings} servings)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:0.88rem;color:var(--ink-2);margin:0;">
+              <strong>Pickup Address:</strong> ${FoodBees.esc(d.pickup_address)}
+              ${d.hygiene_notes ? `<br><strong>Hygiene Notes:</strong> ${FoodBees.esc(d.hygiene_notes)}` : ''}
+            </p>
+            <div class="record-footer">
+              <button class="btn btn-primary btn-sm" type="button" ${isVerified ? '' : 'disabled'} onclick="claimDonation(${d.id})">
+                ${isVerified ? 'Claim Pickup Mission' : 'Awaiting NID Approval'}
+              </button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="FoodBees.openTimelineModal(${d.id})">Audit Timeline</button>
+            </div>
+          </article>
+        `).join('');
+        return;
+      }
+
+      const items = state.tab === 'active' ? state.active : state.completed;
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-box">${state.tab === 'active' ? 'No active missions yet. Claim an open pickup to start.' : 'No completed deliveries recorded yet.'}</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map((d) => `
+        <article class="record-card">
+          <div class="record-head">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span class="status-pill status-${FoodBees.esc(d.status)}">${FoodBees.esc(FoodBees.STATUS_LABELS[d.status] || d.status)}</span>
+                <span class="tag">${FoodBees.esc(FoodBees.CATEGORY_LABELS[d.category] || d.category)}</span>
+                <span class="tag">${FoodBees.esc(d.area)}</span>
+              </div>
+              <h3 class="record-title">${FoodBees.esc(d.title)}</h3>
+              <div class="meta-row">
+                <span><strong>Donor:</strong> ${FoodBees.esc(d.donor_first_name + ' ' + (d.donor_last_name || ''))}${d.donor_organization ? ' (' + FoodBees.esc(d.donor_organization) + ')' : ''}</span>
+                <span><strong>Phone:</strong> <a href="tel:${FoodBees.esc(d.contact_phone)}">${FoodBees.esc(d.contact_phone)}</a></span>
+                <span><strong>Quantity:</strong> ${FoodBees.esc(d.quantity_desc)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${FoodBees.renderProgressRail(d.status)}
+
+          <p style="font-size:0.88rem;color:var(--ink-2);margin:0 0 8px;">
+            <strong>Pickup Address:</strong> ${FoodBees.esc(d.pickup_address)}
+            ${d.hygiene_notes ? `<br><strong>Donor Hygiene Notes:</strong> ${FoodBees.esc(d.hygiene_notes)}` : ''}
+            ${d.conservation_notes ? `<br><strong>Conservation Log:</strong> ${FoodBees.esc(d.conservation_notes)}` : ''}
+          </p>
+
+          ${d.status === 'distributed' ? `
+            <div class="info-strip forest">
+              <strong>Completed:</strong> Served <strong>${d.people_served} people</strong> at ${FoodBees.esc(d.distribution_location)} on ${FoodBees.formatDate(d.distributed_at)}.
+            </div>
+          ` : ''}
+
+          <div class="record-footer">
+            ${d.status === 'claimed' ? `
+              <button class="btn btn-primary btn-sm" type="button" onclick="markPickedUp(${d.id})">Stage 1: Mark Picked Up</button>
+              <button class="btn btn-outline-danger btn-sm" type="button" onclick="releaseMission(${d.id})">Release Mission</button>
+            ` : ''}
+            ${d.status === 'picked_up' ? `
+              <button class="btn btn-honey btn-sm" type="button" onclick="openConserveModal(${d.id})">Stage 2: Log Conservation Check</button>
+            ` : ''}
+            ${d.status === 'conserved' ? `
+              <button class="btn btn-primary btn-sm" type="button" onclick="openDistributeModal(${d.id}, ${d.estimated_servings})">Stage 3: Log Distribution</button>
+            ` : ''}
+            <button class="btn btn-outline btn-sm" type="button" onclick="FoodBees.openTimelineModal(${d.id})">Audit Timeline</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.claimDonation = async (id) => {
+      try {
+        const res = await FoodBees.api(`/api/volunteer/donations/${id}/claim`, { method: 'POST', body: {} });
+        FoodBees.showToast(res.message);
+        state.tab = 'active';
+        document.querySelectorAll('#volTabs .tab-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'active'));
+        document.getElementById('availableFilters').style.display = 'none';
+        loadOverview();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    };
+
+    window.releaseMission = async (id) => {
+      if (!confirm('Release this pickup back so another verified volunteer can claim it?')) return;
+      try {
+        const res = await FoodBees.api(`/api/volunteer/donations/${id}/release`, { method: 'POST', body: {} });
+        FoodBees.showToast(res.message);
+        loadOverview();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    };
+
+    window.markPickedUp = async (id) => {
+      try {
+        const res = await FoodBees.api(`/api/volunteer/donations/${id}/status`, {
+          method: 'POST',
+          body: { status: 'picked_up', note: 'Collected safely from donor pickup location.' },
+        });
+        FoodBees.showToast(res.message);
+        loadOverview();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    };
+
+    window.openConserveModal = (id) => {
+      document.getElementById('conserveDonationId').value = id;
+      document.getElementById('conservationNotes').value = '';
+      document.getElementById('conserveModal').classList.add('open');
+    };
+
+    window.openDistributeModal = (id, estServings) => {
+      document.getElementById('distDonationId').value = id;
+      document.getElementById('distLocation').value = '';
+      document.getElementById('distPeople').value = estServings || '';
+      document.getElementById('distNotes').value = '';
+      document.getElementById('distributeModal').classList.add('open');
+    };
+
+    document.getElementById('conserveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('conserveDonationId').value;
+      try {
+        const res = await FoodBees.api(`/api/volunteer/donations/${id}/status`, {
+          method: 'POST',
+          body: {
+            status: 'conserved',
+            conservation_notes: document.getElementById('conservationNotes').value,
+          },
+        });
+        FoodBees.showToast(res.message);
+        closeModals();
+        loadOverview();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('distributeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('distDonationId').value;
+      try {
+        const res = await FoodBees.api(`/api/volunteer/donations/${id}/status`, {
+          method: 'POST',
+          body: {
+            status: 'distributed',
+            distribution_location: document.getElementById('distLocation').value,
+            people_served: document.getElementById('distPeople').value,
+            distribution_notes: document.getElementById('distNotes').value,
+          },
+        });
+        FoodBees.showToast(res.message);
+        closeModals();
+        loadOverview();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    });
+
+    async function loadOverview() {
+      try {
+        const area = encodeURIComponent(document.getElementById('filterArea').value || 'all');
+        const cat = encodeURIComponent(document.getElementById('filterCategory').value || 'all');
+        const data = await FoodBees.api(`/api/volunteer/overview?area=${area}&category=${cat}`);
+        state.user = data.user;
+        state.available = data.available;
+        state.active = data.active_missions;
+        state.completed = data.completed_missions;
+
+        const name = `${data.user.first_name} ${data.user.last_name || ''}`.trim();
+        document.getElementById('volTitle').textContent = name;
+        document.getElementById('volSubtitle').textContent =
+          `${data.user.organization ? data.user.organization + ' · ' : ''}${data.user.area} · Volunteer Corps`;
+
+        document.getElementById('kpiAvailable').textContent = data.summary.available_count;
+        document.getElementById('kpiActive').textContent = data.summary.active_count;
+        document.getElementById('kpiCompleted').textContent = data.summary.completed_count;
+        document.getElementById('kpiServed').textContent = data.summary.people_served;
+
+        document.getElementById('cntAvailable').textContent = data.summary.available_count;
+        document.getElementById('cntActive').textContent = data.summary.active_count;
+        document.getElementById('cntCompleted').textContent = data.summary.completed_count;
+
+        renderVerificationBanner(data.user);
+        renderTab();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    }
+
+    loadOverview();
+  </script>
+</body>
+</html>

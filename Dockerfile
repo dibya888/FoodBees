@@ -1,18 +1,20 @@
-FROM php:8.2-apache
+FROM node:24-slim
 
-# Install MySQL/MariaDB support for PHP
-RUN docker-php-ext-install mysqli
+WORKDIR /app
 
-# Enable Apache URL rewriting
-RUN a2enmod rewrite
+COPY package*.json ./
+RUN npm ci --omit=dev
 
-# Copy application files
-COPY . /var/www/html/
+COPY server.js ./
+COPY src ./src
+COPY public ./public
+COPY image ./image
 
-# Create upload directories and set permissions
-RUN mkdir -p /var/www/html/image /var/www/html/nid \
-    && chown -R www-data:www-data /var/www/html/image /var/www/html/nid
+RUN mkdir -p /app/data
 
-EXPOSE 80
+ENV NODE_ENV=production
+ENV PORT=3000
 
-CMD ["apache2-foreground"]
+EXPOSE 3000
+
+CMD ["node", "server.js"]

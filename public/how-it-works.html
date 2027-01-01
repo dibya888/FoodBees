@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How We Work — FoodBees</title>
+  <link rel="icon" type="image/png" href="/image/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <section class="page-header">
+    <div class="container">
+      <div class="kicker">Operations Manual</div>
+      <h1>How the FoodBees Web System Works</h1>
+      <p>End-to-end food rescue directly from any desktop or mobile browser—with NID accountability and documented food safety checks at every handoff.</p>
+    </div>
+  </section>
+
+  <section class="section section-paper">
+    <div class="container">
+      <div class="table-frame" style="margin-bottom:40px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px;">Step</th>
+              <th style="width:210px;">Actor</th>
+              <th>Operational Protocol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="color:var(--honey-ink);font-weight:600;">STEP 01</td>
+              <td><strong>Donor &amp; Volunteer</strong><br><span style="font-size:0.8rem;color:var(--ink-3);">Registration</span></td>
+              <td>Create an account on the web with phone, Dhaka operating area, and a PDF copy of your Bangladesh National Identity Card (NID). NID documents are kept private and accessible only to FoodBees Administrators.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--honey-ink);font-weight:600;">STEP 02</td>
+              <td><strong>FoodBees Admin</strong><br><span style="font-size:0.8rem;color:var(--ink-3);">NID Verification</span></td>
+              <td>Coordinators inspect uploaded NID PDFs inside the Admin Control Center and approve verified participants—or request a clearer re-upload if needed—before live dispatch access is granted.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--honey-ink);font-weight:600;">STEP 03</td>
+              <td><strong>Verified Donor</strong><br><span style="font-size:0.8rem;color:var(--ink-3);">Posting Surplus</span></td>
+              <td>Submit leftover edible cooked food, dry staples, or clothes via the Donor Portal with pickup address, estimated servings, hygiene notes, optional photo, and safe pickup window.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--honey-ink);font-weight:600;">STEP 04</td>
+              <td><strong>Verified Volunteer</strong><br><span style="font-size:0.8rem;color:var(--ink-3);">Claim &amp; Conserve</span></td>
+              <td>Browse open Dhaka pickups sorted by urgency, claim a mission, collect from the donor, inspect edibility/temperature/sealing, and record conservation notes before delivery.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--honey-ink);font-weight:600;">STEP 05</td>
+              <td><strong>Verified Volunteer</strong><br><span style="font-size:0.8rem;color:var(--ink-3);">Distribution Log</span></td>
+              <td>Deliver meals to underprivileged residents and record exact community location and number of people served. The donor's timeline and FoodBees' public impact ledger update automatically.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="split-2">
+        <div class="panel">
+          <div class="kicker">Food Safety Standard</div>
+          <h2 style="font-size:1.45rem;margin-bottom:12px;">Non-Negotiable Edibility Rules</h2>
+          <ul style="color:var(--ink-2);padding-left:20px;margin:0;line-height:1.8;">
+            <li>Only untouched surplus food kept in clean, covered containers is accepted.</li>
+            <li>Donors must specify a realistic safe pickup window (e.g., 3–6 hours for cooked meals).</li>
+            <li>Volunteers inspect temperature, odor, and container integrity before logging Stage 2 Conservation.</li>
+            <li>Any compromised batch is declined rather than distributed.</li>
+          </ul>
+        </div>
+
+        <div class="panel-linen">
+          <div class="kicker">Start Participating</div>
+          <h2 style="font-size:1.45rem;margin-bottom:12px;">Ready to join the network?</h2>
+          <p style="color:var(--ink-2);">
+            Whether you manage a restaurant kitchen, cater events, or want to volunteer hours in your Dhaka neighborhood, registration takes under two minutes.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+            <a href="/register?role=donor" class="btn btn-primary">Register as Donor</a>
+            <a href="/register?role=volunteer" class="btn btn-honey">Register as Volunteer</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="/assets/app.js"></script>
+  <script>
+    FoodBees.initNavbar('/how-it-works');
+    FoodBees.initFooter();
+  </script>
+</body>
+</html>

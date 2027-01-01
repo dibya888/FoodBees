@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — FoodBees</title>
+  <link rel="icon" type="image/png" href="/image/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <div class="auth-split">
+    <aside class="auth-aside">
+      <div>
+        <div class="kicker" style="color:var(--honey-bright);">Network Onboarding</div>
+        <h1>Join FoodBees as a Verified Donor or Volunteer.</h1>
+        <p>Every member on the FoodBees web network completes a one-time Bangladesh NID PDF check reviewed privately by our coordinators before posting or handling food.</p>
+
+        <ul class="auth-checklist">
+          <li><span class="step-n">01</span><span>Complete your contact details, Dhaka area, and password.</span></li>
+          <li><span class="step-n">02</span><span>Upload your NID PDF (stored privately, visible only to Admins).</span></li>
+          <li><span class="step-n">03</span><span>Once approved, post surplus donations or claim rescue missions directly in your browser.</span></li>
+        </ul>
+      </div>
+      <div class="mono" style="font-size:0.74rem;color:rgba(247,244,238,0.55);margin-top:32px;">
+        FOODBEES DHAKA &middot; SAFE FOOD RESCUE STANDARD
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-box" style="max-width:600px;">
+        <h2 style="font-size:1.55rem;margin-bottom:4px;">Create Account</h2>
+        <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:18px;">Choose your role below to configure your registration form.</p>
+
+        <div class="segmented" id="roleSwitch">
+          <button type="button" data-role="donor" class="active">Donor Account</button>
+          <button type="button" data-role="volunteer">Volunteer Account</button>
+        </div>
+
+        <form id="registerForm" enctype="multipart/form-data">
+          <input type="hidden" name="role" id="roleInput" value="donor">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="firstName">First Name *</label>
+              <input class="input" id="firstName" name="first_name" required placeholder="e.g. Rahim">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName">Last Name</label>
+              <input class="input" id="lastName" name="last_name" placeholder="e.g. Uddin">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address *</label>
+              <input class="input" id="email" name="email" type="email" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number *</label>
+              <input class="input" id="phone" name="phone" required placeholder="017XXXXXXXX">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="area">Dhaka Area *</label>
+              <select class="input" id="area" name="area" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="organization" id="orgLabel">Restaurant / Organization (Optional)</label>
+              <input class="input" id="organization" name="organization" placeholder="e.g. Catering, Restaurant, Club">
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="address">Street Address</label>
+              <input class="input" id="address" name="address" placeholder="House, road, block, nearest landmark">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Password *</label>
+              <input class="input" id="password" name="password" type="password" minlength="6" required placeholder="Min 6 characters">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm Password *</label>
+              <input class="input" id="confirmPassword" type="password" minlength="6" required placeholder="Repeat password">
+            </div>
+
+            <div class="form-group full" id="motivationGroup" style="display:none;">
+              <label class="form-label" for="motivation">Why do you want to volunteer with FoodBees? *</label>
+              <textarea class="input" id="motivation" name="motivation" placeholder="Share your availability, transport options, and motivation..."></textarea>
+            </div>
+
+            <div class="form-group full" id="avatarGroup">
+              <label class="form-label" for="avatar">Profile / Organization Photo (Optional, JPG/PNG)</label>
+              <input class="input" id="avatar" name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp,image/*">
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="nid">National Identity Card (NID) PDF *</label>
+              <input class="input" id="nid" name="nid" type="file" accept=".pdf,application/pdf" required>
+              <span class="form-hint">Upload the official PDF copy of your Bangladesh NID (available from the Election Commission portal).</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;" id="regBtn">
+            Submit Donor Registration
+          </button>
+        </form>
+
+        <p style="text-align:center;margin:18px 0 0;font-size:0.86rem;color:var(--ink-2);">
+          Already registered? <a href="/login" style="font-weight:600;">Sign in to your portal</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="/assets/app.js"></script>
+  <script>
+    FoodBees.initNavbar('/register');
+    FoodBees.initFooter();
+    FoodBees.populateAreaSelect(document.getElementById('area'), false, 'Bashundhara R/A');
+
+    const roleInput = document.getElementById('roleInput');
+    const motivationGroup = document.getElementById('motivationGroup');
+    const motivationInput = document.getElementById('motivation');
+    const avatarGroup = document.getElementById('avatarGroup');
+    const orgLabel = document.getElementById('orgLabel');
+    const regBtn = document.getElementById('regBtn');
+    const roleBtns = document.querySelectorAll('#roleSwitch button');
+
+    function setRole(role) {
+      const normalized = role === 'volunteer' ? 'volunteer' : 'donor';
+      roleInput.value = normalized;
+      roleBtns.forEach((b) => b.classList.toggle('active', b.dataset.role === normalized));
+      if (normalized === 'volunteer') {
+        motivationGroup.style.display = 'flex';
+        motivationInput.required = true;
+        avatarGroup.style.display = 'none';
+        orgLabel.textContent = 'University / Club / Group (Optional)';
+        regBtn.textContent = 'Submit Volunteer Registration';
+      } else {
+        motivationGroup.style.display = 'none';
+        motivationInput.required = false;
+        avatarGroup.style.display = 'flex';
+        orgLabel.textContent = 'Restaurant / Catering / Organization (Optional)';
+        regBtn.textContent = 'Submit Donor Registration';
+      }
+    }
+
+    roleBtns.forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
+    const urlRole = new URLSearchParams(window.location.search).get('role');
+    if (urlRole) setRole(urlRole);
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (document.getElementById('password').value !== document.getElementById('confirmPassword').value) {
+        FoodBees.showToast('Passwords do not match.', 'error');
+        return;
+      }
+      regBtn.disabled = true;
+      try {
+        const res = await FoodBees.api('/api/auth/register', { method: 'POST', body: new FormData(e.target) });
+        FoodBees.showToast(res.message);
+        setTimeout(() => { window.location.href = res.redirect; }, 650);
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+        regBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

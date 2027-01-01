@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodBees — Civic Food Rescue &amp; Redistribution Network, Dhaka</title>
+  <link rel="icon" type="image/png" href="/image/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <section class="hero-editorial">
+    <div class="container hero-layout">
+      <div>
+        <div class="kicker">Dhaka Food Rescue Network &middot; Web Platform</div>
+        <h1>Turning surplus food into <em>dignified daily meals</em> across Bangladesh.</h1>
+        <p class="hero-deck">
+          FoodBees connects restaurants, caterers, event hosts, and households with NID-verified volunteers directly on the web. Every donated portion is collected, quality-checked for safety, and delivered to families in need before it goes to waste.
+        </p>
+        <div class="hero-actions">
+          <a href="/register?role=donor" class="btn btn-primary btn-lg">
+            Register as Donor
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="/register?role=volunteer" class="btn btn-honey btn-lg">Join Volunteer Corps</a>
+          <a href="/login" class="btn btn-outline btn-lg">Portal Sign In</a>
+        </div>
+        <div class="hero-footnote">
+          <span>NID-VERIFIED ACCOUNTS</span>
+          <span>100% BROWSER-BASED</span>
+          <span>DHAKA METROPOLITAN COVERAGE</span>
+        </div>
+      </div>
+
+      <div class="hero-plate">
+        <div class="hero-plate-frame">
+          <img src="/image/malnutrition.jpg" alt="FoodBees hunger relief mission in Bangladesh">
+          <div class="hero-plate-caption">
+            <span>FIG 01 &mdash; COMMUNITY NUTRITION RELIEF</span>
+            <span>DHAKA, BANGLADESH</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ledger-strip" aria-label="Live Operational Figures">
+    <div class="container">
+      <div class="ledger-grid">
+        <div class="ledger-cell">
+          <div class="ledger-num" id="statPeople">—</div>
+          <div class="ledger-label">Underprivileged people served</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-num" id="statDonors">—</div>
+          <div class="ledger-label">NID-verified donors</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-num" id="statVolunteers">—</div>
+          <div class="ledger-label">Active verified volunteers</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-num" id="statOpen" style="color:var(--honey-ink);">—</div>
+          <div class="ledger-label">Open pickups awaiting dispatch</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-paper" id="protocol">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <div class="kicker">Operational Model</div>
+          <h2>Three stages from surplus kitchen to table</h2>
+        </div>
+        <p>Every 7th person in Bangladesh faces undernourishment while roughly 5.5% of procured food is lost. We solve the last-mile logistics gap.</p>
+      </div>
+
+      <div class="process-ledger">
+        <div class="process-col">
+          <div class="process-index">
+            <span>STAGE 01 / COLLECTION</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h3>Donor Posting &amp; Pickup</h3>
+          <p>Verified restaurants, caterers, and households log surplus edible meals, dry staples, or clothes with pickup address, quantity, and safe consumption window. Nearby volunteers claim pickups in real time.</p>
+        </div>
+
+        <div class="process-col">
+          <div class="process-index">
+            <span>STAGE 02 / CONSERVATION</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <h3>Hygiene &amp; Safety Inspection</h3>
+          <p>Before any item is shared, volunteers verify freshness, aroma, storage temperature, and food-grade packaging—recording mandatory conservation notes in the platform's audit log.</p>
+        </div>
+
+        <div class="process-col">
+          <div class="process-index">
+            <span>STAGE 03 / DISTRIBUTION</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <h3>Rapid Community Delivery</h3>
+          <p>Volunteers distribute sealed portions directly to underprivileged families and day laborers across Dhaka neighborhoods, logging location and verified headcount back to the donor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-white" id="dispatch-log">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <div class="kicker">Public Ledger</div>
+          <h2>Live rescues &amp; recent deliveries</h2>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/how-it-works" class="btn btn-outline btn-sm">Workflow Guide</a>
+          <a href="/goals" class="btn btn-outline btn-sm">Bangladesh Research &amp; Goals</a>
+        </div>
+      </div>
+
+      <div class="table-frame">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Item &amp; Category</th>
+              <th>Dhaka Area</th>
+              <th>Quantity</th>
+              <th>Outcome / Source</th>
+            </tr>
+          </thead>
+          <tbody id="recentLedgerBody">
+            <tr><td colspan="5" style="color:var(--ink-3);text-align:center;padding:28px;">Loading live dispatch ledger...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-paper" id="contact">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <div class="kicker">Partnerships &amp; Inquiries</div>
+          <h2>Coordinate with the FoodBees team</h2>
+        </div>
+        <p>Restaurants, event venues, university clubs, and community advisors are welcome to connect directly.</p>
+      </div>
+
+      <div class="split-2">
+        <div class="panel-linen">
+          <div style="margin-bottom:20px;">
+            <img src="/image/food-waste.jpg" alt="Preventing edible food waste" style="width:100%;height:220px;object-fit:cover;border:1px solid var(--rule);border-radius:3px;">
+          </div>
+          <h3 style="font-size:1.3rem;margin-bottom:14px;">Dhaka Coordination Desk</h3>
+          <div style="display:grid;gap:10px;font-size:0.9rem;color:var(--ink-2);">
+            <div style="padding-bottom:10px;border-bottom:1px solid var(--rule);">
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-3);display:block;">ADDRESS</span>
+              Bashundhara Residential Area, Dhaka, Bangladesh
+            </div>
+            <div style="padding-bottom:10px;border-bottom:1px solid var(--rule);">
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-3);display:block;">DIRECT LINE</span>
+              <a href="tel:+8801755555555">+88 01755-555555</a>
+            </div>
+            <div style="padding-bottom:10px;border-bottom:1px solid var(--rule);">
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-3);display:block;">EMAIL</span>
+              <a href="mailto:info@foodbees.org">info@foodbees.org</a>
+            </div>
+            <div>
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-3);display:block;">SOCIAL</span>
+              <a href="https://www.facebook.com/foodbees.info" target="_blank" rel="noopener">facebook.com/foodbees.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:1.3rem;margin-bottom:18px;">Send a Message</h3>
+          <form id="contactForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="cName">Full Name *</label>
+                <input class="input" id="cName" name="name" required placeholder="Your name">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cEmail">Email Address *</label>
+                <input class="input" id="cEmail" name="email" type="email" required placeholder="you@example.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cPhone">Phone</label>
+                <input class="input" id="cPhone" name="phone" placeholder="017XXXXXXXX">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cSubject">Subject</label>
+                <input class="input" id="cSubject" name="subject" placeholder="Catering partnership, volunteer drive...">
+              </div>
+              <div class="form-group full">
+                <label class="form-label" for="cMsg">Message *</label>
+                <textarea class="input" id="cMsg" name="message" required placeholder="Share details about your restaurant, event, or inquiry..."></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="contactSubmitBtn">Submit Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    FoodBees.initNavbar('/');
+    FoodBees.initFooter();
+
+    async function loadPublicStats() {
+      try {
+        const data = await FoodBees.api('/api/stats');
+        const s = data.stats;
+        document.getElementById('statPeople').textContent = s.people_served.toLocaleString();
+        document.getElementById('statDonors').textContent = s.verified_donors.toLocaleString();
+        document.getElementById('statVolunteers').textContent = s.verified_volunteers.toLocaleString();
+        document.getElementById('statOpen').textContent = s.open_pickups.toLocaleString();
+
+        const tbody = document.getElementById('recentLedgerBody');
+        if (!data.recent_rescues.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-3);padding:28px;">No rescue records yet. Register as a donor to post the first pickup.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.recent_rescues.map((d) => `
+          <tr>
+            <td><span class="status-pill status-${FoodBees.esc(d.status)}">${FoodBees.esc(FoodBees.STATUS_LABELS[d.status] || d.status)}</span></td>
+            <td>
+              <strong>${FoodBees.esc(d.title)}</strong>
+              <div style="margin-top:3px;"><span class="tag">${FoodBees.esc(FoodBees.CATEGORY_LABELS[d.category] || d.category)}</span></div>
+            </td>
+            <td class="mono" style="font-size:0.82rem;">${FoodBees.esc(d.area)}</td>
+            <td style="color:var(--ink-2);">${FoodBees.esc(d.quantity_desc)}</td>
+            <td style="font-size:0.84rem;color:var(--ink-2);">
+              ${d.status === 'distributed'
+                ? `<strong style="color:var(--forest);">${d.people_served} people served</strong> &middot; ${FoodBees.esc(d.distribution_location)}`
+                : `Donor: ${FoodBees.esc(d.donor_label)} <span class="mono" style="color:var(--ink-3);">(${d.estimated_servings} est. servings)</span>`
+              }
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('contactSubmitBtn');
+      btn.disabled = true;
+      try {
+        const fd = new FormData(e.target);
+        const res = await FoodBees.api('/api/contact', {
+          method: 'POST',
+          body: Object.fromEntries(fd.entries()),
+        });
+        FoodBees.showToast(res.message);
+        e.target.reset();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadPublicStats();
+  </script>
+</body>
+</html>

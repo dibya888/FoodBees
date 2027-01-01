@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — FoodBees</title>
+  <link rel="icon" type="image/png" href="/image/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <div class="auth-split">
+    <aside class="auth-aside">
+      <div>
+        <div class="kicker" style="color:var(--honey-bright);">Portal Access</div>
+        <h1>Coordinate rescues directly from the web.</h1>
+        <p>Log in to post surplus food as a Donor, claim and deliver Dhaka pickups as a Volunteer, or review NID applications and dispatch operations as an Administrator.</p>
+
+        <ul class="auth-checklist">
+          <li><span class="step-n">DONOR</span><span>Post surplus food &amp; follow live delivery proof.</span></li>
+          <li><span class="step-n">VOLUNTEER</span><span>Claim pickups, log conservation &amp; record people served.</span></li>
+          <li><span class="step-n">ADMIN</span><span>Verify NID documents, assign dispatch &amp; monitor impact.</span></li>
+        </ul>
+      </div>
+      <div class="mono" style="font-size:0.74rem;color:rgba(247,244,238,0.55);margin-top:32px;">
+        FOODBEES BANGLADESH &middot; SECURE SESSION AUTH
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-box" style="max-width:460px;">
+        <h2 style="font-size:1.55rem;margin-bottom:4px;">Sign In</h2>
+        <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:18px;">Select your portal role and enter your credentials.</p>
+
+        <div class="segmented three" id="loginRoleSwitch">
+          <button type="button" data-role="donor" class="active">Donor</button>
+          <button type="button" data-role="volunteer">Volunteer</button>
+          <button type="button" data-role="admin">Admin</button>
+        </div>
+
+        <form id="loginForm">
+          <input type="hidden" id="loginRole" name="role" value="donor">
+          <div class="form-group">
+            <label class="form-label" id="idLabel" for="identifier">Email or Phone Number</label>
+            <input class="input" id="identifier" name="identifier" required placeholder="donor@foodbees.org or 017XXXXXXXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" required placeholder="Enter password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:4px;" id="loginBtn">
+            Continue to Portal
+          </button>
+        </form>
+
+        <div style="margin-top:22px;padding:14px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;">
+          <div class="mono" style="font-size:0.72rem;color:var(--ink-3);margin-bottom:8px;">SEEDED TEST CREDENTIALS (CLICK TO FILL)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('donor','donor@foodbees.org','donor123')">Verified Donor</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('volunteer','volunteer@foodbees.org','volunteer123')">Verified Volunteer</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('donor','pending.donor@foodbees.org','donor123')">Pending Donor</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('admin','admin','admin123')">Admin</button>
+          </div>
+        </div>
+
+        <p style="text-align:center;margin:18px 0 0;font-size:0.86rem;color:var(--ink-2);">
+          Need an account? <a href="/register?role=donor" style="font-weight:600;">Register as Donor</a> or <a href="/register?role=volunteer" style="font-weight:600;">Volunteer</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="/assets/app.js"></script>
+  <script>
+    FoodBees.initNavbar('/login');
+    FoodBees.initFooter();
+
+    const roleInput = document.getElementById('loginRole');
+    const idLabel = document.getElementById('idLabel');
+    const idInput = document.getElementById('identifier');
+    const btns = document.querySelectorAll('#loginRoleSwitch button');
+
+    function setLoginRole(role) {
+      roleInput.value = role;
+      btns.forEach((b) => b.classList.toggle('active', b.dataset.role === role));
+      if (role === 'admin') {
+        idLabel.textContent = 'Admin Username';
+        idInput.placeholder = 'admin';
+      } else {
+        idLabel.textContent = 'Email or Phone Number';
+        idInput.placeholder = role === 'donor' ? 'donor@foodbees.org or 017XXXXXXXX' : 'volunteer@foodbees.org or 018XXXXXXXX';
+      }
+    }
+
+    window.fillDemo = (role, id, pw) => {
+      setLoginRole(role);
+      idInput.value = id;
+      document.getElementById('password').value = pw;
+    };
+
+    btns.forEach((b) => b.addEventListener('click', () => setLoginRole(b.dataset.role)));
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      try {
+        const res = await FoodBees.api('/api/auth/login', {
+          method: 'POST',
+          body: {
+            role: roleInput.value,
+            identifier: idInput.value,
+            password: document.getElementById('password').value,
+          },
+        });
+        FoodBees.showToast('Signed in successfully.');
+        window.location.href = res.redirect;
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

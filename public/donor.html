@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donor Portal — FoodBees</title>
+  <link rel="icon" type="image/png" href="/image/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <section class="workspace-bar">
+    <div class="container">
+      <div class="workspace-head">
+        <div>
+          <div class="kicker">Donor Workspace</div>
+          <h1 id="donorTitle">Donor Portal</h1>
+          <p id="donorSubtitle">Submit surplus food or essentials and follow each rescue to delivery.</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span id="verifyBadge"></span>
+          <button class="btn btn-primary" id="openNewDonationBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Post New Donation
+          </button>
+        </div>
+      </div>
+
+      <div class="metric-strip">
+        <div class="metric-cell"><div class="m-val" id="kpiTotal">0</div><div class="m-lbl">Total Submissions</div></div>
+        <div class="metric-cell"><div class="m-val" id="kpiActive">0</div><div class="m-lbl">Active Pickups</div></div>
+        <div class="metric-cell"><div class="m-val" id="kpiDone">0</div><div class="m-lbl">Completed Deliveries</div></div>
+        <div class="metric-cell"><div class="m-val" id="kpiServed" style="color:var(--forest);">0</div><div class="m-lbl">People Fed Through You</div></div>
+      </div>
+
+      <div class="tab-bar" id="donorTabs">
+        <button class="tab-item active" data-filter="all">All Donations <span class="tab-badge" id="cntAll">0</span></button>
+        <button class="tab-item" data-filter="active">Active <span class="tab-badge" id="cntActive">0</span></button>
+        <button class="tab-item" data-filter="completed">Completed <span class="tab-badge" id="cntDone">0</span></button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container workspace-body">
+    <div id="verifyBanner"></div>
+    <div class="record-stack" id="donorDonationsList">
+      <div class="empty-box">Loading your donation records...</div>
+    </div>
+  </main>
+
+  <!-- Post New Donation Modal -->
+  <div class="modal-backdrop" id="newDonationModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>Post Surplus Donation</h3>
+        <button class="modal-close" type="button" onclick="closeNewModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="newDonationForm" enctype="multipart/form-data">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="dTitle">Donation Title *</label>
+              <input class="input" id="dTitle" name="title" required placeholder="e.g. 40 Sealed Boxes of Chicken Biryani &amp; Salad">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dCategory">Category *</label>
+              <select class="input" id="dCategory" name="category" required>
+                <option value="cooked_food">Cooked Food</option>
+                <option value="dry_food">Dry Groceries</option>
+                <option value="clothes">Clothes &amp; Blankets</option>
+                <option value="other">Other Essentials</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dServings">Estimated People / Servings *</label>
+              <input class="input" id="dServings" name="estimated_servings" type="number" min="1" max="5000" value="25" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dQty">Quantity Description *</label>
+              <input class="input" id="dQty" name="quantity_desc" required placeholder="e.g. 25 foil containers / 3 covered trays">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dExpires">Safe Pickup Window *</label>
+              <select class="input" id="dExpires" name="expires_hours" required>
+                <option value="3">Within 3 hours (Urgent)</option>
+                <option value="6" selected>Within 6 hours</option>
+                <option value="12">Within 12 hours</option>
+                <option value="24">Within 24 hours</option>
+                <option value="48">Within 48 hours (Dry / Clothes)</option>
+                <option value="72">Within 72 hours</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dArea">Dhaka Area *</label>
+              <select class="input" id="dArea" name="area" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dPhone">Pickup Contact Phone *</label>
+              <input class="input" id="dPhone" name="contact_phone" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="dAddress">Full Pickup Address &amp; Landmark *</label>
+              <input class="input" id="dAddress" name="pickup_address" required placeholder="House, road, block, floor, nearest gate">
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="dHygiene">Hygiene, Preparation &amp; Packaging Notes</label>
+              <textarea class="input" id="dHygiene" name="hygiene_notes" placeholder="e.g. Freshly prepared 1h ago, untouched surplus, halal, sealed in clean containers."></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="dPhoto">Item Photo (Optional, JPG/PNG)</label>
+              <input class="input" id="dPhoto" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/*">
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeNewModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="submitDonationBtn">Publish Pickup</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="/assets/app.js"></script>
+  <script>
+    FoodBees.initNavbar('/donor');
+    FoodBees.initFooter();
+
+    let state = { user: null, donations: [], filter: 'all' };
+
+    const modal = document.getElementById('newDonationModal');
+    window.closeNewModal = () => modal.classList.remove('open');
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeNewModal(); });
+
+    document.getElementById('openNewDonationBtn').addEventListener('click', () => {
+      if (!state.user || state.user.verification_status !== 'approved') {
+        FoodBees.showToast('Account must be NID-verified by an Admin before posting donations.', 'error');
+        return;
+      }
+      modal.classList.add('open');
+    });
+
+    document.querySelectorAll('#donorTabs .tab-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#donorTabs .tab-item').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter;
+        renderDonations();
+      });
+    });
+
+    function renderVerificationBanner(u) {
+      const badge = document.getElementById('verifyBadge');
+      const banner = document.getElementById('verifyBanner');
+      const btn = document.getElementById('openNewDonationBtn');
+
+      badge.innerHTML = `<span class="status-pill status-${FoodBees.esc(u.verification_status)}">NID ${FoodBees.esc(u.verification_status)}</span>`;
+
+      if (u.verification_status === 'approved') {
+        btn.disabled = false;
+        banner.innerHTML = '';
+        return;
+      }
+
+      btn.disabled = true;
+      if (u.verification_status === 'pending') {
+        banner.innerHTML = `
+          <div class="notice">
+            <strong>Account Pending Admin NID Verification</strong>
+            <p style="margin:4px 0 0;font-size:0.88rem;color:var(--ink-2);">
+              Your registration and NID PDF are in the Admin review queue. Posting donations will unlock immediately upon approval.
+            </p>
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div class="notice notice-danger">
+            <strong>NID Verification Rejected</strong>
+            <p style="margin:4px 0 12px;font-size:0.88rem;">
+              Reason: ${FoodBees.esc(u.rejection_reason || 'Please upload a clearer official Bangladesh NID PDF.')}
+            </p>
+            <form id="reuploadNidForm" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input class="input" type="file" name="nid" accept=".pdf,application/pdf" required style="max-width:300px;">
+              <button type="submit" class="btn btn-primary btn-sm">Re-upload NID PDF</button>
+            </form>
+          </div>
+        `;
+        document.getElementById('reuploadNidForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            const res = await FoodBees.api('/api/auth/reupload-nid', { method: 'POST', body: new FormData(e.target) });
+            FoodBees.showToast(res.message);
+            loadDashboard();
+          } catch (err) {
+            FoodBees.showToast(err.message, 'error');
+          }
+        });
+      }
+    }
+
+    function renderDonations() {
+      const list = document.getElementById('donorDonationsList');
+      let items = state.donations;
+      if (state.filter === 'active') {
+        items = items.filter((d) => ['pending', 'claimed', 'picked_up', 'conserved'].includes(d.status));
+      } else if (state.filter === 'completed') {
+        items = items.filter((d) => d.status === 'distributed');
+      }
+
+      if (!items.length) {
+        list.innerHTML = `
+          <div class="empty-box">
+            <p style="font-weight:600;color:var(--ink);margin-bottom:4px;">No donations in this view.</p>
+            <p style="font-size:0.88rem;margin:0;">Use <strong>Post New Donation</strong> above whenever you have surplus food ready for rescue.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = items.map((d) => `
+        <article class="record-card">
+          <div class="record-head">
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+              ${d.photo_path ? `<img class="record-thumb" src="/uploads/photos/${FoodBees.esc(d.photo_path)}" alt="Donation">` : ''}
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <span class="status-pill status-${FoodBees.esc(d.status)}">${FoodBees.esc(FoodBees.STATUS_LABELS[d.status] || d.status)}</span>
+                  <span class="tag">${FoodBees.esc(FoodBees.CATEGORY_LABELS[d.category] || d.category)}</span>
+                  ${d.status === 'pending' ? `<span class="mono" style="font-size:0.74rem;color:var(--honey-ink);">${FoodBees.timeUntil(d.expires_at)}</span>` : ''}
+                </div>
+                <h3 class="record-title">${FoodBees.esc(d.title)}</h3>
+                <div class="meta-row">
+                  <span><strong>Quantity:</strong> ${FoodBees.esc(d.quantity_desc)} (~${d.estimated_servings} servings)</span>
+                  <span><strong>Area:</strong> ${FoodBees.esc(d.area)}</span>
+                  <span class="mono" style="font-size:0.78rem;">${FoodBees.formatDate(d.created_at)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${FoodBees.renderProgressRail(d.status)}
+
+          <p style="font-size:0.88rem;color:var(--ink-2);margin:0 0 8px;">
+            <strong>Pickup:</strong> ${FoodBees.esc(d.pickup_address)}
+            ${d.hygiene_notes ? `<br><strong>Hygiene Notes:</strong> ${FoodBees.esc(d.hygiene_notes)}` : ''}
+          </p>
+
+          ${d.volunteer_first_name ? `
+            <div class="info-strip blue">
+              <strong>Assigned Volunteer:</strong> ${FoodBees.esc(d.volunteer_first_name + ' ' + (d.volunteer_last_name || ''))}
+              &middot; <a href="tel:${FoodBees.esc(d.volunteer_phone)}">${FoodBees.esc(d.volunteer_phone)}</a>
+              (${FoodBees.esc(d.volunteer_area)})
+            </div>
+          ` : ''}
+
+          ${d.conservation_notes ? `
+            <div class="info-strip">
+              <strong>Conservation Log:</strong> ${FoodBees.esc(d.conservation_notes)}
+            </div>
+          ` : ''}
+
+          ${d.status === 'distributed' ? `
+            <div class="info-strip forest">
+              <strong>Delivered:</strong> Served <strong>${d.people_served} people</strong> at ${FoodBees.esc(d.distribution_location)} on ${FoodBees.formatDate(d.distributed_at)}.
+              ${d.distribution_notes ? ` Note: ${FoodBees.esc(d.distribution_notes)}` : ''}
+            </div>
+          ` : ''}
+
+          <div class="record-footer">
+            <button class="btn btn-outline btn-sm" type="button" onclick="FoodBees.openTimelineModal(${d.id})">Audit Timeline</button>
+            ${d.status === 'pending' ? `<button class="btn btn-outline-danger btn-sm" type="button" onclick="cancelDonation(${d.id})">Cancel Pickup</button>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.cancelDonation = async (id) => {
+      if (!confirm('Cancel this pending donation?')) return;
+      try {
+        await FoodBees.api(`/api/donor/donations/${id}/cancel`, { method: 'POST' });
+        FoodBees.showToast('Donation cancelled.');
+        loadDashboard();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    };
+
+    document.getElementById('newDonationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitDonationBtn');
+      btn.disabled = true;
+      try {
+        const res = await FoodBees.api('/api/donor/donations', { method: 'POST', body: new FormData(e.target) });
+        FoodBees.showToast(res.message);
+        e.target.reset();
+        closeNewModal();
+        loadDashboard();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function loadDashboard() {
+      try {
+        const data = await FoodBees.api('/api/donor/donations');
+        state.user = data.user;
+        state.donations = data.donations;
+
+        const name = `${data.user.first_name} ${data.user.last_name || ''}`.trim();
+        document.getElementById('donorTitle').textContent = name;
+        document.getElementById('donorSubtitle').textContent =
+          `${data.user.organization ? data.user.organization + ' · ' : ''}${data.user.area} · Donor Account`;
+
+        document.getElementById('kpiTotal').textContent = data.summary.total;
+        document.getElementById('kpiActive').textContent = data.summary.active;
+        document.getElementById('kpiDone').textContent = data.summary.completed;
+        document.getElementById('kpiServed').textContent = data.summary.people_served;
+
+        document.getElementById('cntAll').textContent = data.summary.total;
+        document.getElementById('cntActive').textContent = data.summary.active;
+        document.getElementById('cntDone').textContent = data.summary.completed;
+
+        FoodBees.populateAreaSelect(document.getElementById('dArea'), false, data.user.area);
+        document.getElementById('dPhone').value = data.user.phone || '';
+        document.getElementById('dAddress').value = data.user.address || '';
+
+        renderVerificationBanner(data.user);
+        renderDonations();
+      } catch (err) {
+        FoodBees.showToast(err.message, 'error');
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
