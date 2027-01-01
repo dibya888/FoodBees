@@ -1,4 +1,6 @@
 window.FoodBees = (() => {
+  const I = () => window.FoodBeesI18n;
+
   const DHAKA_AREAS = [
     'Bashundhara R/A',
     'Banani',
@@ -16,29 +18,39 @@ window.FoodBees = (() => {
     'Other (Dhaka)',
   ];
 
-  const CATEGORY_LABELS = {
-    cooked_food: 'Cooked Food',
-    dry_food: 'Dry Groceries',
-    clothes: 'Clothes & Blankets',
-    other: 'Other Essentials',
-  };
+  let cachedNavState = { activePath: '/', me: null };
 
-  const STATUS_LABELS = {
-    pending: 'Open',
-    claimed: 'Claimed',
-    picked_up: 'Picked Up',
-    conserved: 'Conserved',
-    distributed: 'Distributed',
-    cancelled: 'Cancelled',
-  };
+  function t(key, fallback) {
+    return I() ? I().t(key, fallback) : (fallback || key);
+  }
 
-  const STATUS_STEPS = [
-    { key: 'pending', label: '01 Posted' },
-    { key: 'claimed', label: '02 Claimed' },
-    { key: 'picked_up', label: '03 Collected' },
-    { key: 'conserved', label: '04 Conserved' },
-    { key: 'distributed', label: '05 Distributed' },
-  ];
+  function lang() {
+    return I() ? I().getLang() : 'en';
+  }
+
+  function num(val) {
+    return I() ? I().formatNumber(val) : String(val);
+  }
+
+  function digits(val) {
+    return I() ? I().toDigits(val) : String(val);
+  }
+
+  function areaLabel(a) {
+    return I() ? I().areaLabel(a) : a;
+  }
+
+  function catLabel(c) {
+    return I() ? I().categoryLabel(c) : c;
+  }
+
+  function statusLabel(s) {
+    return I() ? I().statusLabel(s) : s;
+  }
+
+  function roleLabel(r) {
+    return I() ? I().roleLabel(r) : r;
+  }
 
   function esc(str) {
     return String(str ?? '')
@@ -76,7 +88,11 @@ window.FoodBees = (() => {
     const res = await fetch(url, opts);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || `Request failed (${res.status})`);
+      let msg = data.error || `Request failed (${res.status})`;
+      if (lang() === 'bn' && /read-only showcase mode/i.test(msg)) {
+        msg = 'রিড-অনলি প্রদর্শনী মোড চালু আছে। ডেটাবেসে কোনো পরিবর্তন, নতুন তথ্য যুক্ত করা বা স্ট্যাটাস পরিবর্তন বন্ধ রয়েছে।';
+      }
+      throw new Error(msg);
     }
     return data;
   }
@@ -85,18 +101,28 @@ window.FoodBees = (() => {
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleString(undefined, {
+    let str = d.toLocaleString(lang() === 'bn' ? 'bn-BD' : undefined, {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
     });
+    if (lang() === 'bn') {
+      str = str.replace(/\bAM\b/gi, 'পূর্বাহ্ণ').replace(/\bPM\b/gi, 'অপরাহ্ণ');
+    }
+    return digits(str);
   }
 
   function timeUntil(iso) {
     if (!iso) return '';
     const diffMs = new Date(iso).getTime() - Date.now();
     const hours = Math.round(diffMs / 3600000);
+    if (lang() === 'bn') {
+      if (diffMs <= 0) return 'সময়সীমা অতিক্রান্ত';
+      if (hours < 1) return '১ ঘণ্টার কম বাকি';
+      if (hours < 24) return `${digits(hours)} ঘণ্টা বাকি`;
+      return `${digits(Math.round(hours / 24))} দিন বাকি`;
+    }
     if (diffMs <= 0) return 'Window elapsed';
     if (hours < 1) return '< 1h remaining';
     if (hours < 24) return `${hours}h remaining`;
@@ -105,13 +131,14 @@ window.FoodBees = (() => {
 
   function renderProgressRail(status) {
     if (status === 'cancelled') {
-      return '<div style="margin:12px 0;"><span class="status-pill status-cancelled">Cancelled</span></div>';
+      return `<div style="margin:12px 0;"><span class="status-pill status-cancelled">${esc(statusLabel('cancelled'))}</span></div>`;
     }
     const order = ['pending', 'claimed', 'picked_up', 'conserved', 'distributed'];
     const idx = order.indexOf(status);
+    const steps = I() ? I().progressSteps() : [];
     return `
       <div class="progress-rail">
-        ${STATUS_STEPS.map((s, i) => {
+        ${steps.map((s, i) => {
           const cls = i < idx ? 'done' : i === idx ? 'current' : '';
           return `<div class="rail-node ${cls}"><span class="rail-dot"></span><span>${esc(s.label)}</span></div>`;
         }).join('')}
@@ -121,26 +148,54 @@ window.FoodBees = (() => {
 
   function populateAreaSelect(selectEl, includeAll = false, selectedValue = '') {
     if (!selectEl) return;
+    const prev = selectedValue || selectEl.value;
     const opts = [];
-    if (includeAll) opts.push('<option value="all">All Dhaka Areas</option>');
+    if (includeAll) opts.push(`<option value="all">${esc(t('common.all_areas'))}</option>`);
     for (const a of DHAKA_AREAS) {
-      const sel = a === selectedValue ? 'selected' : '';
-      opts.push(`<option value="${esc(a)}" ${sel}>${esc(a)}</option>`);
+      const sel = a === prev ? 'selected' : '';
+      opts.push(`<option value="${esc(a)}" ${sel}>${esc(areaLabel(a))}</option>`);
     }
     selectEl.innerHTML = opts.join('');
   }
 
-  async function initNavbar(activePath) {
+  function renderNavbarMarkup() {
     const host = document.getElementById('site-nav');
     if (!host) return;
+    const { activePath, me } = cachedNavState;
+    const curLang = lang();
 
     const links = [
-      { href: '/', label: 'Overview' },
-      { href: '/how-it-works', label: 'How We Work' },
-      { href: '/goals', label: 'Our Goals' },
-      { href: '/team', label: 'Team' },
-      { href: '/#contact', label: 'Contact' },
+      { href: '/', key: 'nav.overview' },
+      { href: '/how-it-works', key: 'nav.how' },
+      { href: '/goals', key: 'nav.goals' },
+      { href: '/team', key: 'nav.team' },
+      { href: '/#contact', key: 'nav.contact' },
     ];
+
+    let authHtml = `
+      <a href="/login" class="btn btn-ghost-light btn-sm">${esc(t('nav.signin'))}</a>
+      <a href="/register" class="btn btn-honey btn-sm">${esc(t('nav.join'))}</a>
+    `;
+
+    if (me && me.authenticated) {
+      const dashHref = me.role === 'admin' ? '/admin' : me.role === 'donor' ? '/donor' : '/volunteer';
+      const dashKey = me.role === 'admin' ? 'nav.admin' : me.role === 'donor' ? 'nav.donor' : 'nav.volunteer';
+      authHtml = `
+        <a href="${dashHref}" class="btn btn-honey btn-sm">${esc(t(dashKey))}</a>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="navLogoutBtn">${esc(t('nav.logout'))}</button>
+      `;
+    }
+
+    const showcaseHtml =
+      me && me.read_only
+        ? `
+      <div id="showcaseStrip" class="showcase-strip">
+        <div class="container showcase-strip-inner">
+          <span>${esc(t('showcase.msg'))}</span>
+          <a href="/login">${esc(t('showcase.link'))}</a>
+        </div>
+      </div>`
+        : '';
 
     host.innerHTML = `
       <header class="masthead">
@@ -160,57 +215,62 @@ window.FoodBees = (() => {
               ${links
                 .map(
                   (l) =>
-                    `<a href="${l.href}" class="${activePath === l.href ? 'active' : ''}">${l.label}</a>`
+                    `<a href="${l.href}" class="${activePath === l.href ? 'active' : ''}">${esc(t(l.key))}</a>`
                 )
                 .join('')}
             </nav>
-            <div class="nav-actions" id="navAuthActions">
-              <a href="/login" class="btn btn-ghost-light btn-sm">Sign In</a>
-              <a href="/register" class="btn btn-honey btn-sm">Join Network</a>
+            <div class="nav-actions">
+              <label class="lang-dropdown" aria-label="Language Switch">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <select class="lang-select" id="navLangSelect" aria-label="Select Language">
+                  <option value="en" ${curLang === 'en' ? 'selected' : ''}>En</option>
+                  <option value="bn" ${curLang === 'bn' ? 'selected' : ''}>Ben</option>
+                </select>
+              </label>
+              <div style="display:flex;align-items:center;gap:8px;" id="navAuthActions">
+                ${authHtml}
+              </div>
             </div>
           </div>
         </div>
       </header>
+      ${showcaseHtml}
     `;
 
     const toggle = document.getElementById('navToggle');
     const wrap = document.getElementById('navWrap');
     toggle.addEventListener('click', () => wrap.classList.toggle('open'));
 
+    const langSel = document.getElementById('navLangSelect');
+    if (langSel) {
+      langSel.addEventListener('change', (e) => {
+        if (I()) I().setLang(e.target.value);
+      });
+    }
+
+    const logoutBtn = document.getElementById('navLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        await api('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/';
+      });
+    }
+  }
+
+  async function initNavbar(activePath) {
+    cachedNavState.activePath = activePath;
+    renderNavbarMarkup();
+    if (I()) I().applyDomTranslations();
+
     try {
       const me = await api('/api/auth/me');
+      cachedNavState.me = me;
       window.__fbReadOnly = Boolean(me.read_only);
-      if (me.read_only && !document.getElementById('showcaseStrip')) {
-        const strip = document.createElement('div');
-        strip.id = 'showcaseStrip';
-        strip.className = 'showcase-strip';
-        strip.innerHTML = `
-          <div class="container showcase-strip-inner">
-            <span>READ-ONLY SHOWCASE MODE &mdash; Database is locked; new entries &amp; status changes are disabled.</span>
-            <a href="/login">Explore via Predefined Demo Accounts &rarr;</a>
-          </div>
-        `;
-        host.appendChild(strip);
-      }
-      const authBox = document.getElementById('navAuthActions');
-      if (me.authenticated) {
-        const dashHref =
-          me.role === 'admin' ? '/admin' : me.role === 'donor' ? '/donor' : '/volunteer';
-        const dashLabel =
-          me.role === 'admin'
-            ? 'Admin Control'
-            : me.role === 'donor'
-              ? 'Donor Portal'
-              : 'Volunteer Desk';
-        authBox.innerHTML = `
-          <a href="${dashHref}" class="btn btn-honey btn-sm">${dashLabel}</a>
-          <button type="button" class="btn btn-ghost-light btn-sm" id="navLogoutBtn">Log Out</button>
-        `;
-        document.getElementById('navLogoutBtn').addEventListener('click', async () => {
-          await api('/api/auth/logout', { method: 'POST' });
-          window.location.href = '/';
-        });
-      }
+      renderNavbarMarkup();
       return me;
     } catch {
       return { authenticated: false };
@@ -226,35 +286,38 @@ window.FoodBees = (() => {
           <div class="footer-grid">
             <div>
               <img src="/image/logo.png" alt="FoodBees" style="height:40px;margin-bottom:14px;">
-              <p style="font-size:0.89rem;max-width:340px;margin:0;">
-                A Bangladesh-based non-profit web network bridging surplus food donors and NID-verified volunteers to curb waste and fight undernutrition.
-              </p>
+              <p style="font-size:0.89rem;max-width:340px;margin:0;">${esc(t('footer.desc'))}</p>
             </div>
             <div>
-              <h4>Navigation</h4>
-              <a href="/how-it-works">How We Work</a>
-              <a href="/goals">Our Goals &amp; Research</a>
-              <a href="/team">Team &amp; Supervision</a>
-              <a href="/register?role=donor">Donor Registration</a>
-              <a href="/register?role=volunteer">Volunteer Registration</a>
-              <a href="/login">Portal Sign In</a>
+              <h4>${esc(t('footer.nav'))}</h4>
+              <a href="/how-it-works">${esc(t('nav.how'))}</a>
+              <a href="/goals">${esc(t('footer.goals_link'))}</a>
+              <a href="/team">${esc(t('footer.team_link'))}</a>
+              <a href="/register?role=donor">${esc(t('footer.reg_donor'))}</a>
+              <a href="/register?role=volunteer">${esc(t('footer.reg_vol'))}</a>
+              <a href="/login">${esc(t('footer.portal_login'))}</a>
             </div>
             <div>
-              <h4>Dhaka Operations</h4>
-              <p style="font-size:0.88rem;margin:0 0 8px;">Bashundhara Residential Area, Dhaka, Bangladesh</p>
+              <h4>${esc(t('footer.ops'))}</h4>
+              <p style="font-size:0.88rem;margin:0 0 8px;">${esc(t('footer.addr'))}</p>
               <a href="mailto:info@foodbees.org">info@foodbees.org</a>
-              <a href="tel:+8801755555555">+88 01755-555555</a>
-              <a href="https://www.facebook.com/foodbees.info" target="_blank" rel="noopener">Facebook Page</a>
+              <a href="tel:+8801755555555">${digits('+88 01755-555555')}</a>
+              <a href="https://www.facebook.com/foodbees.info" target="_blank" rel="noopener">${esc(t('footer.fb'))}</a>
             </div>
           </div>
           <div class="footer-meta">
-            <span>FOODBEES &mdash; A WEB APPLICATION FOR DISTRIBUTING THE LEFTOVER FOOD TO UNDERPRIVILEGED PEOPLE OF DHAKA CITY</span>
-            <span>COLLECTION &middot; CONSERVATION &middot; DISTRIBUTION</span>
+            <span>${esc(t('footer.meta_left'))}</span>
+            <span>${esc(t('footer.meta_right'))}</span>
           </div>
         </div>
       </footer>
     `;
   }
+
+  window.addEventListener('fb:langchange', () => {
+    renderNavbarMarkup();
+    initFooter();
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -271,10 +334,10 @@ window.FoodBees = (() => {
       backdrop.innerHTML = `
         <div class="modal-dialog">
           <div class="modal-head">
-            <h3 id="fbTimelineTitle">Audit Timeline</h3>
+            <h3 id="fbTimelineTitle">${esc(t('common.timeline'))}</h3>
             <button class="modal-close" type="button" aria-label="Close">&times;</button>
           </div>
-          <div class="modal-body" id="fbTimelineBody">Loading...</div>
+          <div class="modal-body" id="fbTimelineBody">${esc(t('common.loading_timeline'))}</div>
         </div>
       `;
       backdrop.querySelector('.modal-close').onclick = () => backdrop.classList.remove('open');
@@ -286,7 +349,7 @@ window.FoodBees = (() => {
 
     backdrop.classList.add('open');
     const body = document.getElementById('fbTimelineBody');
-    body.innerHTML = '<p style="color:var(--ink-3);">Loading audit history...</p>';
+    body.innerHTML = `<p style="color:var(--ink-3);">${esc(t('common.loading_timeline'))}</p>`;
 
     try {
       const data = await api(`/api/donations/${donationId}/events`);
@@ -299,11 +362,11 @@ window.FoodBees = (() => {
               (ev) => `
             <li>
               <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span class="status-pill status-${esc(ev.status)}">${esc(STATUS_LABELS[ev.status] || ev.status)}</span>
+                <span class="status-pill status-${esc(ev.status)}">${esc(statusLabel(ev.status))}</span>
                 <span class="mono" style="font-size:0.76rem;color:var(--ink-3);">${formatDate(ev.created_at)}</span>
               </div>
               <div style="font-size:0.82rem;color:var(--ink-2);margin-top:6px;">
-                <strong>${esc(ev.actor_name)}</strong> &middot; ${esc(ev.actor_role)}
+                <strong>${esc(ev.actor_name)}</strong> &middot; ${esc(roleLabel(ev.actor_role))}
               </div>
               ${ev.note ? `<p style="margin:4px 0 0;font-size:0.89rem;color:var(--ink);">${esc(ev.note)}</p>` : ''}
             </li>
@@ -319,8 +382,14 @@ window.FoodBees = (() => {
 
   return {
     DHAKA_AREAS,
-    CATEGORY_LABELS,
-    STATUS_LABELS,
+    t,
+    lang,
+    num,
+    digits,
+    areaLabel,
+    catLabel,
+    statusLabel,
+    roleLabel,
     esc,
     showToast,
     api,

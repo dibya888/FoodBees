@@ -17,28 +17,28 @@
     <div class="container">
       <div class="workspace-head">
         <div>
-          <div class="kicker">Operations &amp; Compliance</div>
-          <h1>Admin Control Center</h1>
-          <p id="adminSub">Review NID verifications, manage dispatch, and monitor FoodBees operations.</p>
+          <div class="kicker" data-i18n="adm.kicker">Operations &amp; Compliance</div>
+          <h1 data-i18n="adm.h1">Admin Control Center</h1>
+          <p id="adminSub"></p>
         </div>
-        <button class="btn btn-outline btn-sm" type="button" onclick="loadAdmin()">Refresh Ledger</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="loadAdmin()" data-i18n="common.refresh_ledger">Refresh Ledger</button>
       </div>
 
       <div class="metric-strip">
-        <div class="metric-cell"><div class="m-val" id="kPending" style="color:var(--honey-ink);">0</div><div class="m-lbl">Pending NID Reviews</div></div>
-        <div class="metric-cell"><div class="m-val" id="kActive">0</div><div class="m-lbl">Active Donations</div></div>
-        <div class="metric-cell"><div class="m-val" id="kServed" style="color:var(--forest);">0</div><div class="m-lbl">People Served</div></div>
-        <div class="metric-cell"><div class="m-val" id="kDonors">0</div><div class="m-lbl">Verified Donors</div></div>
-        <div class="metric-cell"><div class="m-val" id="kVols">0</div><div class="m-lbl">Verified Volunteers</div></div>
-        <div class="metric-cell"><div class="m-val" id="kMsgs">0</div><div class="m-lbl">Unread Messages</div></div>
+        <div class="metric-cell"><div class="m-val" id="kPending" style="color:var(--honey-ink);">0</div><div class="m-lbl" data-i18n="adm.kpi_pending">Pending NID Reviews</div></div>
+        <div class="metric-cell"><div class="m-val" id="kActive">0</div><div class="m-lbl" data-i18n="adm.kpi_active">Active Donations</div></div>
+        <div class="metric-cell"><div class="m-val" id="kServed" style="color:var(--forest);">0</div><div class="m-lbl" data-i18n="adm.kpi_served">People Served</div></div>
+        <div class="metric-cell"><div class="m-val" id="kDonors">0</div><div class="m-lbl" data-i18n="adm.kpi_donors">Verified Donors</div></div>
+        <div class="metric-cell"><div class="m-val" id="kVols">0</div><div class="m-lbl" data-i18n="adm.kpi_vols">Verified Volunteers</div></div>
+        <div class="metric-cell"><div class="m-val" id="kMsgs">0</div><div class="m-lbl" data-i18n="adm.kpi_msgs">Unread Messages</div></div>
       </div>
 
       <div class="tab-bar" id="adminTabs">
-        <button class="tab-item active" data-tab="verification">NID Verification Queue <span class="tab-badge" id="cPending">0</span></button>
-        <button class="tab-item" data-tab="donations">Donations &amp; Dispatch <span class="tab-badge" id="cDonations">0</span></button>
-        <button class="tab-item" data-tab="directory">Donors &amp; Volunteers <span class="tab-badge" id="cUsers">0</span></button>
-        <button class="tab-item" data-tab="messages">Inquiries <span class="tab-badge" id="cMsgs">0</span></button>
-        <button class="tab-item" data-tab="settings">Credentials</button>
+        <button class="tab-item active" data-tab="verification"><span data-i18n="adm.tab_ver">NID Verification Queue</span> <span class="tab-badge" id="cPending">0</span></button>
+        <button class="tab-item" data-tab="donations"><span data-i18n="adm.tab_don">Donations &amp; Dispatch</span> <span class="tab-badge" id="cDonations">0</span></button>
+        <button class="tab-item" data-tab="directory"><span data-i18n="adm.tab_dir">Donors &amp; Volunteers</span> <span class="tab-badge" id="cUsers">0</span></button>
+        <button class="tab-item" data-tab="messages"><span data-i18n="adm.tab_msg">Inquiries</span> <span class="tab-badge" id="cMsgs">0</span></button>
+        <button class="tab-item" data-tab="settings" data-i18n="adm.tab_set">Credentials</button>
       </div>
     </div>
   </section>
@@ -51,13 +51,13 @@
   <div class="modal-backdrop" id="nidModal">
     <div class="modal-dialog wide">
       <div class="modal-head">
-        <h3 id="nidModalTitle">NID Verification Document</h3>
+        <h3 id="nidModalTitle" data-i18n="adm.nid_modal_title">NID Verification Document</h3>
         <button class="modal-close" type="button" onclick="closeAdminModals()" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
           <span id="nidModalMeta" class="mono" style="font-size:0.78rem;color:var(--ink-2);"></span>
-          <a id="nidNewTabLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open PDF in New Tab</a>
+          <a id="nidNewTabLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="adm.open_pdf">Open PDF in New Tab</a>
         </div>
         <iframe id="nidIframe" style="width:100%;height:520px;border:1px solid var(--rule);border-radius:4px;background:var(--linen);" title="NID PDF Preview"></iframe>
         <div id="nidModalActions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;"></div>
@@ -69,19 +69,19 @@
   <div class="modal-backdrop" id="rejectModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>Reject NID Verification</h3>
+        <h3 data-i18n="adm.reject_modal_title">Reject NID Verification</h3>
         <button class="modal-close" type="button" onclick="closeAdminModals()" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <form id="rejectForm">
           <input type="hidden" id="rejectUserId">
           <div class="form-group">
-            <label class="form-label" for="rejectReason">Rejection Reason (shown to applicant) *</label>
-            <textarea class="input" id="rejectReason" required placeholder="e.g. NID PDF is unreadable or incomplete. Please upload a clear official Bangladesh NID PDF."></textarea>
+            <label class="form-label" for="rejectReason" data-i18n="adm.reject_lbl">Rejection Reason (shown to applicant) *</label>
+            <textarea class="input" id="rejectReason" required></textarea>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;">
-            <button type="button" class="btn btn-outline" onclick="closeAdminModals()">Cancel</button>
-            <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+            <button type="button" class="btn btn-outline" onclick="closeAdminModals()" data-i18n="common.cancel">Cancel</button>
+            <button type="submit" class="btn btn-danger" data-i18n="adm.reject_confirm">Confirm Rejection</button>
           </div>
         </form>
       </div>
@@ -89,13 +89,15 @@
   </div>
 
   <div id="site-footer"></div>
+  <script src="/assets/i18n.js"></script>
   <script src="/assets/app.js"></script>
   <script>
-    FoodBees.initNavbar('/admin');
+    FoodBees.initNavbar('/admin').then(() => renderAll());
     FoodBees.initFooter();
 
     let state = {
       admin: null,
+      kpis: null,
       users: [],
       donations: [],
       messages: [],
@@ -125,14 +127,15 @@
       const u = state.users.find((x) => x.id === userId);
       if (!u) return;
       const pdfUrl = `/api/admin/users/${u.id}/nid`;
-      document.getElementById('nidModalTitle').textContent = `NID Review — ${u.first_name} ${u.last_name || ''} (${u.role})`;
+      document.getElementById('nidModalTitle').textContent =
+        `${FoodBees.t('adm.nid_modal_title')} — ${u.first_name} ${u.last_name || ''} (${FoodBees.roleLabel(u.role)})`;
       document.getElementById('nidModalMeta').textContent =
-        `${u.email} · ${u.phone} · ${u.area} · ${u.verification_status.toUpperCase()}`;
+        `${u.email} · ${FoodBees.digits(u.phone)} · ${FoodBees.areaLabel(u.area)} · ${FoodBees.statusLabel(u.verification_status)}`;
       document.getElementById('nidNewTabLink').href = pdfUrl;
       document.getElementById('nidIframe').src = pdfUrl;
       document.getElementById('nidModalActions').innerHTML = `
-        ${u.verification_status !== 'approved' ? `<button class="btn btn-primary btn-sm" onclick="verifyUser(${u.id}, 'approved')">Approve Account</button>` : ''}
-        ${u.verification_status !== 'rejected' ? `<button class="btn btn-danger btn-sm" onclick="openRejectModal(${u.id})">Reject</button>` : ''}
+        ${u.verification_status !== 'approved' ? `<button class="btn btn-primary btn-sm" onclick="verifyUser(${u.id}, 'approved')">${FoodBees.esc(FoodBees.t('adm.approve'))}</button>` : ''}
+        ${u.verification_status !== 'rejected' ? `<button class="btn btn-danger btn-sm" onclick="openRejectModal(${u.id})">${FoodBees.esc(FoodBees.t('adm.reject'))}</button>` : ''}
       `;
       document.getElementById('nidModal').classList.add('open');
     };
@@ -160,11 +163,7 @@
 
     document.getElementById('rejectForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      verifyUser(
-        Number(document.getElementById('rejectUserId').value),
-        'rejected',
-        document.getElementById('rejectReason').value
-      );
+      verifyUser(Number(document.getElementById('rejectUserId').value), 'rejected', document.getElementById('rejectReason').value);
     });
 
     window.deleteUser = async (userId) => {
@@ -240,21 +239,22 @@
     };
 
     function renderVerificationTab() {
+      const bn = FoodBees.lang() === 'bn';
       const queue = state.users.filter((u) => u.verification_status !== 'approved');
       if (!queue.length) {
-        return '<div class="empty-box">All registered donors and volunteers are verified. No pending NID reviews.</div>';
+        return `<div class="empty-box">${bn ? 'সব দাতা ও স্বেচ্ছাসেবক ইতিমধ্যেই যাচাইকৃত। কোনো অপেক্ষমাণ আবেদন নেই।' : 'All registered donors and volunteers are verified. No pending NID reviews.'}</div>`;
       }
       return `
         <div class="table-frame">
           <table>
             <thead>
               <tr>
-                <th>Applicant</th>
-                <th>Role</th>
-                <th>Contact &amp; Area</th>
-                <th>Notes / Motivation</th>
-                <th>Status</th>
-                <th>NID Review</th>
+                <th>${bn ? 'আবেদনকারী' : 'Applicant'}</th>
+                <th>${bn ? 'ভূমিকা' : 'Role'}</th>
+                <th>${bn ? 'যোগাযোগ ও এলাকা' : 'Contact & Area'}</th>
+                <th>${bn ? 'বিবরণ / আগ্রহ' : 'Notes / Motivation'}</th>
+                <th>${bn ? 'অবস্থা' : 'Status'}</th>
+                <th>${bn ? 'এনআইডি পর্যালোচনা' : 'NID Review'}</th>
               </tr>
             </thead>
             <tbody>
@@ -265,21 +265,21 @@
                     ${u.organization ? `<div style="font-size:0.8rem;color:var(--ink-3);">${FoodBees.esc(u.organization)}</div>` : ''}
                     <div class="mono" style="font-size:0.74rem;color:var(--ink-3);">${FoodBees.formatDate(u.created_at)}</div>
                   </td>
-                  <td><span class="tag">${FoodBees.esc(u.role)}</span></td>
+                  <td><span class="tag">${FoodBees.esc(FoodBees.roleLabel(u.role))}</span></td>
                   <td>
                     <div>${FoodBees.esc(u.email)}</div>
-                    <div style="font-size:0.82rem;color:var(--ink-2);">${FoodBees.esc(u.phone)} &middot; ${FoodBees.esc(u.area)}</div>
+                    <div style="font-size:0.82rem;color:var(--ink-2);">${FoodBees.digits(FoodBees.esc(u.phone))} &middot; ${FoodBees.esc(FoodBees.areaLabel(u.area))}</div>
                   </td>
                   <td style="max-width:260px;font-size:0.84rem;color:var(--ink-2);">
                     ${u.motivation ? FoodBees.esc(u.motivation) : (u.address ? FoodBees.esc(u.address) : '—')}
-                    ${u.rejection_reason ? `<div style="color:var(--rust);margin-top:4px;"><strong>Rejected:</strong> ${FoodBees.esc(u.rejection_reason)}</div>` : ''}
+                    ${u.rejection_reason ? `<div style="color:var(--rust);margin-top:4px;"><strong>${FoodBees.esc(FoodBees.t('adm.reject'))}:</strong> ${FoodBees.esc(u.rejection_reason)}</div>` : ''}
                   </td>
-                  <td><span class="status-pill status-${FoodBees.esc(u.verification_status)}">${FoodBees.esc(u.verification_status)}</span></td>
+                  <td><span class="status-pill status-${FoodBees.esc(u.verification_status)}">${FoodBees.esc(FoodBees.statusLabel(u.verification_status))}</span></td>
                   <td>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                      <button class="btn btn-outline btn-sm" onclick="openNidModal(${u.id})">Inspect NID</button>
-                      <button class="btn btn-primary btn-sm" onclick="verifyUser(${u.id}, 'approved')">Approve</button>
-                      ${u.verification_status !== 'rejected' ? `<button class="btn btn-outline-danger btn-sm" onclick="openRejectModal(${u.id})">Reject</button>` : ''}
+                      <button class="btn btn-outline btn-sm" onclick="openNidModal(${u.id})">${FoodBees.esc(FoodBees.t('adm.inspect_nid'))}</button>
+                      <button class="btn btn-primary btn-sm" onclick="verifyUser(${u.id}, 'approved')">${FoodBees.esc(FoodBees.t('adm.approve'))}</button>
+                      ${u.verification_status !== 'rejected' ? `<button class="btn btn-outline-danger btn-sm" onclick="openRejectModal(${u.id})">${FoodBees.esc(FoodBees.t('adm.reject'))}</button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -291,37 +291,35 @@
     }
 
     function renderDonationsTab() {
+      const bn = FoodBees.lang() === 'bn';
       const filtered = state.donationStatusFilter === 'all'
         ? state.donations
         : state.donations.filter((d) => d.status === state.donationStatusFilter);
 
       const volOptions = state.approvedVolunteers
-        .map((v) => `<option value="${v.id}">${FoodBees.esc(v.name)} (${FoodBees.esc(v.area)})</option>`)
+        .map((v) => `<option value="${v.id}">${FoodBees.esc(v.name)} (${FoodBees.esc(FoodBees.areaLabel(v.area))})</option>`)
         .join('');
 
       return `
         <div class="filter-toolbar">
           <select class="input" onchange="state.donationStatusFilter=this.value;renderTab();">
-            <option value="all" ${state.donationStatusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
-            <option value="pending" ${state.donationStatusFilter === 'pending' ? 'selected' : ''}>Open / Pending</option>
-            <option value="claimed" ${state.donationStatusFilter === 'claimed' ? 'selected' : ''}>Claimed</option>
-            <option value="picked_up" ${state.donationStatusFilter === 'picked_up' ? 'selected' : ''}>Picked Up</option>
-            <option value="conserved" ${state.donationStatusFilter === 'conserved' ? 'selected' : ''}>Conserved</option>
-            <option value="distributed" ${state.donationStatusFilter === 'distributed' ? 'selected' : ''}>Distributed</option>
-            <option value="cancelled" ${state.donationStatusFilter === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+            <option value="all" ${state.donationStatusFilter === 'all' ? 'selected' : ''}>${bn ? 'সব অবস্থা' : 'All Statuses'}</option>
+            ${['pending', 'claimed', 'picked_up', 'conserved', 'distributed', 'cancelled']
+              .map((s) => `<option value="${s}" ${state.donationStatusFilter === s ? 'selected' : ''}>${FoodBees.esc(FoodBees.statusLabel(s))}</option>`)
+              .join('')}
           </select>
         </div>
-        ${!filtered.length ? '<div class="empty-box">No donations match this filter.</div>' : `
+        ${!filtered.length ? `<div class="empty-box">${bn ? 'এই ফিল্টারে কোনো দান নেই।' : 'No donations match this filter.'}</div>` : `
           <div class="table-frame">
             <table>
               <thead>
                 <tr>
-                  <th>Donation</th>
-                  <th>Donor</th>
-                  <th>Area &amp; Quantity</th>
-                  <th>Status</th>
-                  <th>Volunteer / Dispatch</th>
-                  <th>Actions</th>
+                  <th>${bn ? 'দান' : 'Donation'}</th>
+                  <th>${bn ? 'দাতা' : 'Donor'}</th>
+                  <th>${bn ? 'এলাকা ও পরিমাণ' : 'Area & Quantity'}</th>
+                  <th>${bn ? 'অবস্থা' : 'Status'}</th>
+                  <th>${bn ? 'স্বেচ্ছাসেবক / প্রেরণ' : 'Volunteer / Dispatch'}</th>
+                  <th>${bn ? 'কার্যক্রম' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -329,38 +327,38 @@
                   <tr>
                     <td>
                       <strong>${FoodBees.esc(d.title)}</strong>
-                      <div class="mono" style="font-size:0.74rem;color:var(--ink-3);">${FoodBees.esc(FoodBees.CATEGORY_LABELS[d.category] || d.category)} &middot; ${FoodBees.formatDate(d.created_at)}</div>
+                      <div class="mono" style="font-size:0.74rem;color:var(--ink-3);">${FoodBees.esc(FoodBees.catLabel(d.category))} &middot; ${FoodBees.formatDate(d.created_at)}</div>
                     </td>
                     <td>
                       ${FoodBees.esc(d.donor_first_name + ' ' + (d.donor_last_name || ''))}
                       ${d.donor_organization ? `<div style="font-size:0.8rem;color:var(--ink-3);">${FoodBees.esc(d.donor_organization)}</div>` : ''}
-                      <div class="mono" style="font-size:0.76rem;color:var(--ink-2);">${FoodBees.esc(d.contact_phone)}</div>
+                      <div class="mono" style="font-size:0.76rem;color:var(--ink-2);">${FoodBees.digits(FoodBees.esc(d.contact_phone))}</div>
                     </td>
                     <td>
-                      <div>${FoodBees.esc(d.area)}</div>
-                      <div style="font-size:0.82rem;color:var(--ink-2);">${FoodBees.esc(d.quantity_desc)} (${d.status === 'distributed' ? d.people_served + ' served' : '~' + d.estimated_servings + ' est.'})</div>
+                      <div>${FoodBees.esc(FoodBees.areaLabel(d.area))}</div>
+                      <div style="font-size:0.82rem;color:var(--ink-2);">${FoodBees.esc(d.quantity_desc)} (${d.status === 'distributed' ? FoodBees.num(d.people_served) + ' ' + FoodBees.t('common.people_served') : '~' + FoodBees.num(d.estimated_servings)})</div>
                     </td>
-                    <td><span class="status-pill status-${FoodBees.esc(d.status)}">${FoodBees.esc(FoodBees.STATUS_LABELS[d.status] || d.status)}</span></td>
+                    <td><span class="status-pill status-${FoodBees.esc(d.status)}">${FoodBees.esc(FoodBees.statusLabel(d.status))}</span></td>
                     <td>
                       ${d.volunteer_first_name
-                        ? `<strong>${FoodBees.esc(d.volunteer_first_name + ' ' + (d.volunteer_last_name || ''))}</strong><div class="mono" style="font-size:0.76rem;color:var(--ink-2);">${FoodBees.esc(d.volunteer_phone || '')}</div>`
+                        ? `<strong>${FoodBees.esc(d.volunteer_first_name + ' ' + (d.volunteer_last_name || ''))}</strong><div class="mono" style="font-size:0.76rem;color:var(--ink-2);">${FoodBees.digits(FoodBees.esc(d.volunteer_phone || ''))}</div>`
                         : (d.status === 'pending'
                             ? `<div style="display:flex;gap:6px;align-items:center;">
                                  <select class="input" id="assignVol-${d.id}" style="padding:5px 8px;font-size:0.8rem;min-width:155px;">
-                                   <option value="">Assign volunteer...</option>
+                                   <option value="">${bn ? 'স্বেচ্ছাসেবক বাছাই করুন...' : 'Assign volunteer...'}</option>
                                    ${volOptions}
                                  </select>
-                                 <button class="btn btn-primary btn-sm" onclick="assignVolunteer(${d.id})">Assign</button>
+                                 <button class="btn btn-primary btn-sm" onclick="assignVolunteer(${d.id})">${FoodBees.esc(FoodBees.t('adm.assign'))}</button>
                                </div>`
                             : '—')}
                     </td>
                     <td>
                       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                        <button class="btn btn-outline btn-sm" onclick="FoodBees.openTimelineModal(${d.id})">Timeline</button>
+                        <button class="btn btn-outline btn-sm" onclick="FoodBees.openTimelineModal(${d.id})">${FoodBees.esc(FoodBees.t('common.timeline'))}</button>
                         ${['pending', 'claimed', 'picked_up', 'conserved'].includes(d.status)
-                          ? `<button class="btn btn-outline-danger btn-sm" onclick="cancelAdminDonation(${d.id})">Cancel</button>`
+                          ? `<button class="btn btn-outline-danger btn-sm" onclick="cancelAdminDonation(${d.id})">${FoodBees.esc(FoodBees.t('common.cancel'))}</button>`
                           : ''}
-                        <button class="btn btn-outline btn-sm" onclick="deleteAdminDonation(${d.id})">Delete</button>
+                        <button class="btn btn-outline btn-sm" onclick="deleteAdminDonation(${d.id})">${FoodBees.esc(FoodBees.t('adm.delete'))}</button>
                       </div>
                     </td>
                   </tr>
@@ -373,6 +371,7 @@
     }
 
     function renderDirectoryTab() {
+      const bn = FoodBees.lang() === 'bn';
       const q = state.directorySearch.toLowerCase().trim();
       const filtered = state.users.filter((u) => {
         if (state.directoryRoleFilter !== 'all' && u.role !== state.directoryRoleFilter) return false;
@@ -386,22 +385,22 @@
       return `
         <div class="filter-toolbar">
           <select class="input" onchange="state.directoryRoleFilter=this.value;renderTab();">
-            <option value="all" ${state.directoryRoleFilter === 'all' ? 'selected' : ''}>All Roles</option>
-            <option value="donor" ${state.directoryRoleFilter === 'donor' ? 'selected' : ''}>Donors Only</option>
-            <option value="volunteer" ${state.directoryRoleFilter === 'volunteer' ? 'selected' : ''}>Volunteers Only</option>
+            <option value="all" ${state.directoryRoleFilter === 'all' ? 'selected' : ''}>${bn ? 'সব সদস্য' : 'All Roles'}</option>
+            <option value="donor" ${state.directoryRoleFilter === 'donor' ? 'selected' : ''}>${bn ? 'শুধু দাতা' : 'Donors Only'}</option>
+            <option value="volunteer" ${state.directoryRoleFilter === 'volunteer' ? 'selected' : ''}>${bn ? 'শুধু স্বেচ্ছাসেবক' : 'Volunteers Only'}</option>
           </select>
-          <input class="input" placeholder="Search name, email, phone, area..." value="${FoodBees.esc(state.directorySearch)}" oninput="state.directorySearch=this.value;renderTab();" style="min-width:260px;">
+          <input class="input" placeholder="${bn ? 'নাম, ইমেইল, ফোন বা এলাকা খুঁজুন...' : 'Search name, email, phone, area...'}" value="${FoodBees.esc(state.directorySearch)}" oninput="state.directorySearch=this.value;renderTab();" style="min-width:260px;">
         </div>
         <div class="table-frame">
           <table>
             <thead>
               <tr>
-                <th>Member</th>
-                <th>Role</th>
-                <th>Email &amp; Phone</th>
-                <th>Area</th>
-                <th>NID Status</th>
-                <th>Actions</th>
+                <th>${bn ? 'সদস্য' : 'Member'}</th>
+                <th>${bn ? 'ভূমিকা' : 'Role'}</th>
+                <th>${bn ? 'ইমেইল ও ফোন' : 'Email & Phone'}</th>
+                <th>${bn ? 'এলাকা' : 'Area'}</th>
+                <th>${bn ? 'এনআইডি অবস্থা' : 'NID Status'}</th>
+                <th>${bn ? 'কার্যক্রম' : 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
@@ -416,20 +415,20 @@
                       </div>
                     </div>
                   </td>
-                  <td><span class="tag">${FoodBees.esc(u.role)}</span></td>
+                  <td><span class="tag">${FoodBees.esc(FoodBees.roleLabel(u.role))}</span></td>
                   <td>
                     <div>${FoodBees.esc(u.email)}</div>
-                    <div class="mono" style="font-size:0.76rem;color:var(--ink-2);">${FoodBees.esc(u.phone)}</div>
+                    <div class="mono" style="font-size:0.76rem;color:var(--ink-2);">${FoodBees.digits(FoodBees.esc(u.phone))}</div>
                   </td>
-                  <td>${FoodBees.esc(u.area)}</td>
-                  <td><span class="status-pill status-${FoodBees.esc(u.verification_status)}">${FoodBees.esc(u.verification_status)}</span></td>
+                  <td>${FoodBees.esc(FoodBees.areaLabel(u.area))}</td>
+                  <td><span class="status-pill status-${FoodBees.esc(u.verification_status)}">${FoodBees.esc(FoodBees.statusLabel(u.verification_status))}</span></td>
                   <td>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                      <button class="btn btn-outline btn-sm" onclick="openNidModal(${u.id})">NID PDF</button>
+                      <button class="btn btn-outline btn-sm" onclick="openNidModal(${u.id})">${FoodBees.esc(FoodBees.t('adm.inspect_nid'))}</button>
                       ${u.verification_status !== 'approved'
-                        ? `<button class="btn btn-primary btn-sm" onclick="verifyUser(${u.id}, 'approved')">Approve</button>`
-                        : `<button class="btn btn-outline btn-sm" onclick="verifyUser(${u.id}, 'pending')">Set Pending</button>`}
-                      <button class="btn btn-outline-danger btn-sm" onclick="deleteUser(${u.id})">Delete</button>
+                        ? `<button class="btn btn-primary btn-sm" onclick="verifyUser(${u.id}, 'approved')">${FoodBees.esc(FoodBees.t('adm.approve'))}</button>`
+                        : `<button class="btn btn-outline btn-sm" onclick="verifyUser(${u.id}, 'pending')">${FoodBees.esc(FoodBees.t('adm.set_pending'))}</button>`}
+                      <button class="btn btn-outline-danger btn-sm" onclick="deleteUser(${u.id})">${FoodBees.esc(FoodBees.t('adm.delete'))}</button>
                     </div>
                   </td>
                 </tr>
@@ -441,8 +440,9 @@
     }
 
     function renderMessagesTab() {
+      const bn = FoodBees.lang() === 'bn';
       if (!state.messages.length) {
-        return '<div class="empty-box">No contact inquiries yet.</div>';
+        return `<div class="empty-box">${bn ? 'এখনো কোনো যোগাযোগ বার্তা নেই।' : 'No contact inquiries yet.'}</div>`;
       }
       return `
         <div class="record-stack">
@@ -450,19 +450,19 @@
             <article class="record-card">
               <div class="record-head">
                 <div>
-                  <span class="status-pill status-${FoodBees.esc(m.status)}">${FoodBees.esc(m.status)}</span>
+                  <span class="status-pill status-${FoodBees.esc(m.status)}">${FoodBees.esc(FoodBees.statusLabel(m.status))}</span>
                   <h3 class="record-title">${FoodBees.esc(m.subject)}</h3>
                   <div class="meta-row">
-                    <span><strong>${FoodBees.esc(m.name)}</strong> (${FoodBees.esc(m.email)}${m.phone ? ' · ' + FoodBees.esc(m.phone) : ''})</span>
+                    <span><strong>${FoodBees.esc(m.name)}</strong> (${FoodBees.esc(m.email)}${m.phone ? ' · ' + FoodBees.digits(FoodBees.esc(m.phone)) : ''})</span>
                     <span class="mono" style="font-size:0.76rem;">${FoodBees.formatDate(m.created_at)}</span>
                   </div>
                 </div>
               </div>
               <p style="margin:6px 0 0;color:var(--ink);">${FoodBees.esc(m.message)}</p>
               <div class="record-footer">
-                ${m.status === 'new' ? `<button class="btn btn-outline btn-sm" onclick="updateMessageStatus(${m.id}, 'read')">Mark Read</button>` : ''}
-                ${m.status !== 'resolved' ? `<button class="btn btn-primary btn-sm" onclick="updateMessageStatus(${m.id}, 'resolved')">Mark Resolved</button>` : ''}
-                <button class="btn btn-outline-danger btn-sm" onclick="deleteMessage(${m.id})">Delete</button>
+                ${m.status === 'new' ? `<button class="btn btn-outline btn-sm" onclick="updateMessageStatus(${m.id}, 'read')">${FoodBees.esc(FoodBees.t('adm.mark_read'))}</button>` : ''}
+                ${m.status !== 'resolved' ? `<button class="btn btn-primary btn-sm" onclick="updateMessageStatus(${m.id}, 'resolved')">${FoodBees.esc(FoodBees.t('adm.mark_resolved'))}</button>` : ''}
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteMessage(${m.id})">${FoodBees.esc(FoodBees.t('adm.delete'))}</button>
               </div>
             </article>
           `).join('')}
@@ -474,22 +474,22 @@
       const locked = Boolean(window.__fbReadOnly);
       return `
         <div class="panel" style="max-width:500px;">
-          <h3 style="font-size:1.35rem;margin-bottom:16px;">Update Admin Credentials</h3>
-          ${locked ? '<div class="notice" style="margin-bottom:16px;"><strong>Locked in Showcase Mode</strong><p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-2);">Admin username and password updates are disabled while read-only mode is active.</p></div>' : ''}
+          <h3 style="font-size:1.35rem;margin-bottom:16px;">${FoodBees.esc(FoodBees.t('adm.creds_h3'))}</h3>
+          ${locked ? `<div class="notice" style="margin-bottom:16px;"><strong>${FoodBees.esc(FoodBees.t('adm.creds_locked_title'))}</strong><p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-2);">${FoodBees.esc(FoodBees.t('adm.creds_locked_desc'))}</p></div>` : ''}
           <form id="adminCredsForm">
             <div class="form-group">
-              <label class="form-label" for="admUser">Admin Username *</label>
+              <label class="form-label" for="admUser">${FoodBees.esc(FoodBees.t('adm.creds_user'))}</label>
               <input class="input" id="admUser" value="${FoodBees.esc(state.admin ? state.admin.username : 'admin')}" ${locked ? 'disabled' : 'required'}>
             </div>
             <div class="form-group">
-              <label class="form-label" for="admCurrPass">Current Password *</label>
-              <input class="input" id="admCurrPass" type="password" ${locked ? 'disabled' : 'required'} placeholder="Verify current password">
+              <label class="form-label" for="admCurrPass">${FoodBees.esc(FoodBees.t('adm.creds_curr'))}</label>
+              <input class="input" id="admCurrPass" type="password" ${locked ? 'disabled' : 'required'}>
             </div>
             <div class="form-group">
-              <label class="form-label" for="admNewPass">New Password (leave blank to keep current)</label>
-              <input class="input" id="admNewPass" type="password" minlength="6" ${locked ? 'disabled' : ''} placeholder="Minimum 6 characters">
+              <label class="form-label" for="admNewPass">${FoodBees.esc(FoodBees.t('adm.creds_new'))}</label>
+              <input class="input" id="admNewPass" type="password" minlength="6" ${locked ? 'disabled' : ''}>
             </div>
-            <button type="submit" class="btn btn-primary" ${locked ? 'disabled' : ''}>Save Credentials</button>
+            <button type="submit" class="btn btn-primary" ${locked ? 'disabled' : ''}>${FoodBees.esc(FoodBees.t('adm.creds_save'))}</button>
           </form>
         </div>
       `;
@@ -524,34 +524,43 @@
       }
     }
 
+    function renderAll() {
+      if (!state.admin || !state.kpis) return;
+      document.getElementById('adminSub').textContent = FoodBees.lang() === 'bn'
+        ? `অ্যাডমিন হিসেবে লগইন: ${state.admin.username} · পূর্ণ তদারকি প্যানেল`
+        : `Signed in as ${state.admin.username} · Full Operations Access`;
+
+      document.getElementById('kPending').textContent = FoodBees.num(state.kpis.pending_verifications);
+      document.getElementById('kActive').textContent = FoodBees.num(state.kpis.active_donations);
+      document.getElementById('kServed').textContent = FoodBees.num(state.kpis.people_served);
+      document.getElementById('kDonors').textContent = FoodBees.num(state.kpis.verified_donors);
+      document.getElementById('kVols').textContent = FoodBees.num(state.kpis.verified_volunteers);
+      document.getElementById('kMsgs').textContent = FoodBees.num(state.kpis.unread_messages);
+
+      document.getElementById('cPending').textContent = FoodBees.num(state.users.filter((u) => u.verification_status !== 'approved').length);
+      document.getElementById('cDonations').textContent = FoodBees.num(state.donations.length);
+      document.getElementById('cUsers').textContent = FoodBees.num(state.users.length);
+      document.getElementById('cMsgs').textContent = FoodBees.num(state.messages.length);
+
+      renderTab();
+    }
+
     async function loadAdmin() {
       try {
         const data = await FoodBees.api('/api/admin/overview');
         state.admin = data.admin;
+        state.kpis = data.kpis;
         state.users = data.users;
         state.donations = data.donations;
         state.messages = data.messages;
         state.approvedVolunteers = data.approved_volunteers;
-
-        document.getElementById('adminSub').textContent = `Signed in as ${data.admin.username} · Full Operations Access`;
-        document.getElementById('kPending').textContent = data.kpis.pending_verifications;
-        document.getElementById('kActive').textContent = data.kpis.active_donations;
-        document.getElementById('kServed').textContent = data.kpis.people_served;
-        document.getElementById('kDonors').textContent = data.kpis.verified_donors;
-        document.getElementById('kVols').textContent = data.kpis.verified_volunteers;
-        document.getElementById('kMsgs').textContent = data.kpis.unread_messages;
-
-        document.getElementById('cPending').textContent = data.users.filter((u) => u.verification_status !== 'approved').length;
-        document.getElementById('cDonations').textContent = data.donations.length;
-        document.getElementById('cUsers').textContent = data.users.length;
-        document.getElementById('cMsgs').textContent = data.messages.length;
-
-        renderTab();
+        renderAll();
       } catch (err) {
         FoodBees.showToast(err.message, 'error');
       }
     }
 
+    window.addEventListener('fb:langchange', renderAll);
     loadAdmin();
   </script>
 </body>

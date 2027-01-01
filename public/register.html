@@ -16,30 +16,30 @@
   <div class="auth-split">
     <aside class="auth-aside">
       <div>
-        <div class="kicker" style="color:var(--honey-bright);">Network Onboarding</div>
-        <h1>Join FoodBees as a Verified Donor or Volunteer.</h1>
-        <p>Every member on the FoodBees web network completes a one-time Bangladesh NID PDF check reviewed privately by our coordinators before posting or handling food.</p>
+        <div class="kicker" style="color:var(--honey-bright);" data-i18n="reg.aside_kicker">Network Onboarding</div>
+        <h1 data-i18n="reg.aside_h1">Join FoodBees as a Verified Donor or Volunteer.</h1>
+        <p data-i18n="reg.aside_p">Every member on the FoodBees web network completes a one-time Bangladesh NID PDF check reviewed privately by our coordinators before posting or handling food.</p>
 
         <ul class="auth-checklist">
-          <li><span class="step-n">01</span><span>Complete your contact details, Dhaka area, and password.</span></li>
-          <li><span class="step-n">02</span><span>Upload your NID PDF (stored privately, visible only to Admins).</span></li>
-          <li><span class="step-n">03</span><span>Once approved, post surplus donations or claim rescue missions directly in your browser.</span></li>
+          <li><span class="step-n" id="sn1">01</span><span data-i18n="reg.chk1">Complete your contact details, Dhaka area, and password.</span></li>
+          <li><span class="step-n" id="sn2">02</span><span data-i18n="reg.chk2">Upload your NID PDF (stored privately, visible only to Admins).</span></li>
+          <li><span class="step-n" id="sn3">03</span><span data-i18n="reg.chk3">Once approved, post surplus donations or claim rescue missions directly in your browser.</span></li>
         </ul>
       </div>
-      <div class="mono" style="font-size:0.74rem;color:rgba(247,244,238,0.55);margin-top:32px;">
-        FOODBEES DHAKA &middot; SAFE FOOD RESCUE STANDARD
+      <div class="mono" style="font-size:0.74rem;color:rgba(247,244,238,0.55);margin-top:32px;" data-i18n="footer.meta_right">
+        COLLECTION &middot; CONSERVATION &middot; DISTRIBUTION
       </div>
     </aside>
 
     <main class="auth-main">
       <div class="auth-box" style="max-width:600px;">
-        <h2 style="font-size:1.55rem;margin-bottom:4px;">Create Account</h2>
-        <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:18px;">Choose your role below to configure your registration form.</p>
+        <h2 style="font-size:1.55rem;margin-bottom:4px;" data-i18n="reg.h2">Create Account</h2>
+        <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:18px;" data-i18n="reg.sub">Choose your role below to configure your registration form.</p>
         <div id="regLockNotice"></div>
 
         <div class="segmented" id="roleSwitch">
-          <button type="button" data-role="donor" class="active">Donor Account</button>
-          <button type="button" data-role="volunteer">Volunteer Account</button>
+          <button type="button" data-role="donor" class="active" data-i18n="reg.tab_donor">Donor Account</button>
+          <button type="button" data-role="volunteer" data-i18n="reg.tab_vol">Volunteer Account</button>
         </div>
 
         <form id="registerForm" enctype="multipart/form-data">
@@ -47,96 +47,75 @@
 
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="firstName">First Name *</label>
-              <input class="input" id="firstName" name="first_name" required placeholder="e.g. Rahim">
+              <label class="form-label" for="firstName" data-i18n="reg.fname">First Name *</label>
+              <input class="input" id="firstName" name="first_name" required placeholder="Rahim">
             </div>
             <div class="form-group">
-              <label class="form-label" for="lastName">Last Name</label>
-              <input class="input" id="lastName" name="last_name" placeholder="e.g. Uddin">
+              <label class="form-label" for="lastName" data-i18n="reg.lname">Last Name</label>
+              <input class="input" id="lastName" name="last_name" placeholder="Uddin">
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="email">Email Address *</label>
+              <label class="form-label" for="email" data-i18n="reg.email">Email Address *</label>
               <input class="input" id="email" name="email" type="email" required placeholder="you@example.com">
             </div>
             <div class="form-group">
-              <label class="form-label" for="phone">Phone Number *</label>
+              <label class="form-label" for="phone" data-i18n="reg.phone">Phone Number *</label>
               <input class="input" id="phone" name="phone" required placeholder="017XXXXXXXX">
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="area">Dhaka Area *</label>
+              <label class="form-label" for="area" data-i18n="reg.area">Dhaka Area *</label>
               <select class="input" id="area" name="area" required></select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="organization" id="orgLabel">Restaurant / Organization (Optional)</label>
-              <input class="input" id="organization" name="organization" placeholder="e.g. Catering, Restaurant, Club">
+              <label class="form-label" for="organization" id="orgLabel"></label>
+              <input class="input" id="organization" name="organization">
             </div>
 
             <div class="form-group full">
-              <label class="form-label" for="address">Street Address</label>
-              <input class="input" id="address" name="address" placeholder="House, road, block, nearest landmark">
+              <label class="form-label" for="address" data-i18n="reg.addr">Street Address</label>
+              <input class="input" id="address" name="address" data-i18n-placeholder="reg.addr_ph" placeholder="House, road, block, nearest landmark">
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="password">Password *</label>
-              <input class="input" id="password" name="password" type="password" minlength="6" required placeholder="Min 6 characters">
+              <label class="form-label" for="password" data-i18n="reg.pass">Password *</label>
+              <input class="input" id="password" name="password" type="password" minlength="6" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="confirmPassword">Confirm Password *</label>
-              <input class="input" id="confirmPassword" type="password" minlength="6" required placeholder="Repeat password">
+              <label class="form-label" for="confirmPassword" data-i18n="reg.cpass">Confirm Password *</label>
+              <input class="input" id="confirmPassword" type="password" minlength="6" required>
             </div>
 
             <div class="form-group full" id="motivationGroup" style="display:none;">
-              <label class="form-label" for="motivation">Why do you want to volunteer with FoodBees? *</label>
-              <textarea class="input" id="motivation" name="motivation" placeholder="Share your availability, transport options, and motivation..."></textarea>
+              <label class="form-label" for="motivation" data-i18n="reg.mot">Why do you want to volunteer with FoodBees? *</label>
+              <textarea class="input" id="motivation" name="motivation" data-i18n-placeholder="reg.mot_ph"></textarea>
             </div>
 
             <div class="form-group full" id="avatarGroup">
-              <label class="form-label" for="avatar">Profile / Organization Photo (Optional, JPG/PNG)</label>
+              <label class="form-label" for="avatar" data-i18n="reg.avatar">Profile / Organization Photo (Optional, JPG/PNG)</label>
               <input class="input" id="avatar" name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp,image/*">
             </div>
 
             <div class="form-group full">
-              <label class="form-label" for="nid">National Identity Card (NID) PDF * (Max 2 MB, stored &le; 1 MB)</label>
+              <label class="form-label" for="nid" data-i18n="reg.nid">National Identity Card (NID) PDF * (Max 2 MB, stored &le; 1 MB)</label>
               <input class="input" id="nid" name="nid" type="file" accept=".pdf,application/pdf" required>
-              <span class="form-hint">Upload the official PDF copy of your Bangladesh NID (under 2 MB). It is losslessly compressed without quality loss and stored privately for Admin review only.</span>
+              <span class="form-hint" data-i18n="reg.nid_hint"></span>
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;" id="regBtn">
-            Submit Donor Registration
-          </button>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;" id="regBtn"></button>
         </form>
 
-        <p style="text-align:center;margin:18px 0 0;font-size:0.86rem;color:var(--ink-2);">
-          Already registered? <a href="/login" style="font-weight:600;">Sign in to your portal</a>
-        </p>
+        <p style="text-align:center;margin:18px 0 0;font-size:0.86rem;color:var(--ink-2);" data-i18n-html="reg.already_html"></p>
       </div>
     </main>
   </div>
 
   <div id="site-footer"></div>
+  <script src="/assets/i18n.js"></script>
   <script src="/assets/app.js"></script>
   <script>
-    FoodBees.initNavbar('/register').then((me) => {
-      if (me && me.read_only) {
-        document.getElementById('regLockNotice').innerHTML = `
-          <div class="notice" style="margin-bottom:16px;">
-            <strong>Showcase Mode: Registration Locked</strong>
-            <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-2);">
-              New signups are disabled while the database is locked. <a href="/login" style="font-weight:600;text-decoration:underline;">Sign in with a predefined demo account</a> to explore Donor, Volunteer, and Admin portals.
-            </p>
-          </div>
-        `;
-        document.querySelectorAll('#registerForm input, #registerForm select, #registerForm textarea, #registerForm button').forEach((el) => {
-          el.disabled = true;
-        });
-      }
-    });
-    FoodBees.initFooter();
-    FoodBees.populateAreaSelect(document.getElementById('area'), false, 'Bashundhara R/A');
-
     const roleInput = document.getElementById('roleInput');
     const motivationGroup = document.getElementById('motivationGroup');
     const motivationInput = document.getElementById('motivation');
@@ -144,6 +123,21 @@
     const orgLabel = document.getElementById('orgLabel');
     const regBtn = document.getElementById('regBtn');
     const roleBtns = document.querySelectorAll('#roleSwitch button');
+
+    function syncLockNotice() {
+      const box = document.getElementById('regLockNotice');
+      if (window.__fbReadOnly) {
+        box.innerHTML = `
+          <div class="notice" style="margin-bottom:16px;">
+            <strong>${FoodBees.esc(FoodBees.t('reg.locked_title'))}</strong>
+            <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-2);">${FoodBees.t('reg.locked_html')}</p>
+          </div>
+        `;
+        document.querySelectorAll('#registerForm input, #registerForm select, #registerForm textarea, #registerForm button').forEach((el) => {
+          el.disabled = true;
+        });
+      }
+    }
 
     function setRole(role) {
       const normalized = role === 'volunteer' ? 'volunteer' : 'donor';
@@ -153,25 +147,38 @@
         motivationGroup.style.display = 'flex';
         motivationInput.required = true;
         avatarGroup.style.display = 'none';
-        orgLabel.textContent = 'University / Club / Group (Optional)';
-        regBtn.textContent = 'Submit Volunteer Registration';
+        orgLabel.textContent = FoodBees.t('reg.org_vol');
+        regBtn.textContent = FoodBees.t('reg.submit_vol');
       } else {
         motivationGroup.style.display = 'none';
         motivationInput.required = false;
         avatarGroup.style.display = 'flex';
-        orgLabel.textContent = 'Restaurant / Catering / Organization (Optional)';
-        regBtn.textContent = 'Submit Donor Registration';
+        orgLabel.textContent = FoodBees.t('reg.org_donor');
+        regBtn.textContent = FoodBees.t('reg.submit_donor');
       }
     }
 
+    function syncDynamic() {
+      document.getElementById('sn1').textContent = FoodBees.digits('01');
+      document.getElementById('sn2').textContent = FoodBees.digits('02');
+      document.getElementById('sn3').textContent = FoodBees.digits('03');
+      FoodBees.populateAreaSelect(document.getElementById('area'), false, document.getElementById('area').value || 'Bashundhara R/A');
+      setRole(roleInput.value);
+      syncLockNotice();
+    }
+
+    FoodBees.initNavbar('/register').then(() => syncLockNotice());
+    FoodBees.initFooter();
     roleBtns.forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
     const urlRole = new URLSearchParams(window.location.search).get('role');
-    if (urlRole) setRole(urlRole);
+    if (urlRole) roleInput.value = urlRole === 'volunteer' ? 'volunteer' : 'donor';
+    syncDynamic();
+    window.addEventListener('fb:langchange', syncDynamic);
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (window.__fbReadOnly) {
-        FoodBees.showToast('Registration is locked in Read-Only Showcase Mode.', 'error');
+        FoodBees.showToast(FoodBees.t('reg.locked_title'), 'error');
         return;
       }
       if (document.getElementById('password').value !== document.getElementById('confirmPassword').value) {
