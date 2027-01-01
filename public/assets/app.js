@@ -225,7 +225,7 @@ window.FoodBees = (() => {
         <div class="container">
           <div class="footer-grid">
             <div>
-              <img src="/image/logo.png" alt="FoodBees" style="height:36px;margin-bottom:14px;">
+              <img src="/image/logo.png" alt="FoodBees" style="height:40px;margin-bottom:14px;">
               <p style="font-size:0.89rem;max-width:340px;margin:0;">
                 A Bangladesh-based non-profit web network bridging surplus food donors and NID-verified volunteers to curb waste and fight undernutrition.
               </p>
