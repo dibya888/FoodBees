@@ -1,7 +1,7 @@
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
-const { initDb, isPostgres, getFile } = require('./src/db');
+const { initDb, isPostgres, READ_ONLY_MODE, getFile } = require('./src/db');
 const { attachAuth, requirePageRole } = require('./src/auth');
 const apiRoutes = require('./src/routes');
 
@@ -84,7 +84,7 @@ initDb()
   .then(() => {
     app.listen(PORT, () => {
       console.log(
-        `FoodBees running on http://localhost:${PORT} (DB: ${isPostgres ? 'PostgreSQL / Neon' : 'Local SQLite'})`
+        `FoodBees running on http://localhost:${PORT} (DB: ${isPostgres ? 'PostgreSQL / Neon' : 'Local SQLite'} | Read-Only: ${READ_ONLY_MODE ? 'LOCKED' : 'OPEN'})`
       );
     });
   })

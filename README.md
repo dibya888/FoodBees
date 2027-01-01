@@ -52,9 +52,11 @@ Create a local `.env` file (git-ignored) if you want to connect directly to Neon
 ```env
 DATABASE_URL=postgresql://<user>:<password>@<neon-host>/<db>?sslmode=require
 PORT=3000
+READ_ONLY_MODE=true
 ```
 
-Leave `DATABASE_URL` unset to run zero-setup with local SQLite (`data/foodbees.db`).
+- `READ_ONLY_MODE=true` *(default)* locks all database writes, new registrations, and status changes while allowing visitors to sign in with predefined demo accounts via stateless HMAC cookies. Set `READ_ONLY_MODE=false` to unlock full live write operations.
+- Leave `DATABASE_URL` unset to run zero-setup with local SQLite (`data/foodbees.db`).
 
 ### Seeded Accounts (Auto-Created on First Boot)
 
@@ -78,6 +80,8 @@ Leave `DATABASE_URL` unset to run zero-setup with local SQLite (`data/foodbees.d
 4. Add these **Environment Variables** in Render:
    - `DATABASE_URL` = your Neon PostgreSQL connection string
    - `NODE_ENV` = `production`
+   - `READ_ONLY_MODE` = `true` *(locks all writes & status updates for showcase/demo; switch to `false` when ready for live signups)*
+   - `SESSION_SECRET` = any long random string *(used to sign stateless read-only login cookies)*
    - `ADMIN_DEFAULT_PASSWORD` = *(optional)* custom initial admin password on a fresh database
 5. Deploy — the schema and initial data initialize automatically on first boot, and all records, sessions, photos, and private NID PDFs persist permanently in Neon across Render restarts.
 

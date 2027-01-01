@@ -471,23 +471,25 @@
     }
 
     function renderSettingsTab() {
+      const locked = Boolean(window.__fbReadOnly);
       return `
         <div class="panel" style="max-width:500px;">
           <h3 style="font-size:1.35rem;margin-bottom:16px;">Update Admin Credentials</h3>
+          ${locked ? '<div class="notice" style="margin-bottom:16px;"><strong>Locked in Showcase Mode</strong><p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-2);">Admin username and password updates are disabled while read-only mode is active.</p></div>' : ''}
           <form id="adminCredsForm">
             <div class="form-group">
               <label class="form-label" for="admUser">Admin Username *</label>
-              <input class="input" id="admUser" value="${FoodBees.esc(state.admin ? state.admin.username : 'admin')}" required>
+              <input class="input" id="admUser" value="${FoodBees.esc(state.admin ? state.admin.username : 'admin')}" ${locked ? 'disabled' : 'required'}>
             </div>
             <div class="form-group">
               <label class="form-label" for="admCurrPass">Current Password *</label>
-              <input class="input" id="admCurrPass" type="password" required placeholder="Verify current password">
+              <input class="input" id="admCurrPass" type="password" ${locked ? 'disabled' : 'required'} placeholder="Verify current password">
             </div>
             <div class="form-group">
               <label class="form-label" for="admNewPass">New Password (leave blank to keep current)</label>
-              <input class="input" id="admNewPass" type="password" minlength="6" placeholder="Minimum 6 characters">
+              <input class="input" id="admNewPass" type="password" minlength="6" ${locked ? 'disabled' : ''} placeholder="Minimum 6 characters">
             </div>
-            <button type="submit" class="btn btn-primary">Save Credentials</button>
+            <button type="submit" class="btn btn-primary" ${locked ? 'disabled' : ''}>Save Credentials</button>
           </form>
         </div>
       `;

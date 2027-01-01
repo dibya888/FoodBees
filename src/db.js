@@ -28,6 +28,16 @@ const ROOT_DIR = path.join(__dirname, '..');
 
 const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
 const isPostgres = DATABASE_URL.length > 0;
+const READ_ONLY_MODE = !['false', '0', 'no', 'off'].includes(
+  String(process.env.READ_ONLY_MODE ?? 'true').trim().toLowerCase()
+);
+let dbInitialized = false;
+
+function assertWritable() {
+  if (READ_ONLY_MODE && dbInitialized) {
+    throw new Error('Database is locked in read-only showcase mode.');
+  }
+}
 
 let pool = null;
 let sqlite = null;
@@ -71,6 +81,7 @@ async function queryOne(sql, params = []) {
 }
 
 async function execute(sql, params = []) {
+  assertWritable();
   if (isPostgres) {
     const res = await pool.query(toPgSql(sql), params);
     return { changes: res.rowCount || 0 };
@@ -80,11 +91,13 @@ async function execute(sql, params = []) {
 }
 
 async function insertReturningId(sql, params = []) {
+  assertWritable();
   const row = await queryOne(sql, params);
   return row ? Number(row.id) : null;
 }
 
 async function execDDL(sql) {
+  assertWritable();
   if (isPostgres) {
     await pool.query(sql);
   } else {
@@ -93,6 +106,7 @@ async function execDDL(sql) {
 }
 
 async function saveFile({ id, kind, mimeType, originalName = '', buffer }) {
+  assertWritable();
   const fileId = id || `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${path.extname(originalName || '').toLowerCase() || (kind === 'nid' ? '.pdf' : '.jpg')}`;
   const nowIso = new Date().toISOString();
   const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -129,6 +143,7 @@ async function getFile(id, kind) {
 }
 
 async function deleteFile(id) {
+  assertWritable();
   if (!id || id.startsWith('sample-')) return;
   await execute('DELETE FROM files WHERE id = ?', [path.basename(id)]);
 }
@@ -462,12 +477,25 @@ async function seedIfEmpty() {
 }
 
 async function initDb() {
+  if (READ_ONLY_MODE) {
+    try {
+      const existing = await queryOne('SELECT COUNT(*) AS cnt FROM admins');
+      if (Number(existing?.cnt || 0) > 0) {
+        dbInitialized = true;
+        return;
+      }
+    } catch {
+      // Fresh uninitialized database -> proceed to create schema & seed once
+    }
+  }
   await initSchema();
   await seedIfEmpty();
+  dbInitialized = true;
 }
 
 module.exports = {
   isPostgres,
+  READ_ONLY_MODE,
   initDb,
   queryAll,
   queryOne,

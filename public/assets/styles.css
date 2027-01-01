@@ -108,6 +108,29 @@ img {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.showcase-strip {
+  background: var(--honey-tint);
+  border-bottom: 1px solid #EBD1A0;
+  color: var(--honey-ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 7px 0;
+}
+
+.showcase-strip-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.showcase-strip a {
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .masthead-inner {
   display: flex;
   align-items: center;

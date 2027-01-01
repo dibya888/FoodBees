@@ -1,8 +1,42 @@
 const crypto = require('crypto');
-const { queryOne, execute } = require('./db');
+const { READ_ONLY_MODE, queryOne, execute } = require('./db');
 
 const SESSION_COOKIE = 'fb_session';
 const SESSION_DAYS = 7;
+
+function getSessionSecret() {
+  return (
+    process.env.SESSION_SECRET ||
+    crypto
+      .createHash('sha256')
+      .update(process.env.DATABASE_URL || 'foodbees-local-showcase-secret')
+      .digest('hex')
+  );
+}
+
+function signStatelessToken(role, userId, expiresMs) {
+  const payload = Buffer.from(JSON.stringify({ r: role, i: Number(userId), e: expiresMs })).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  return `ro.${payload}.${sig}`;
+}
+
+function verifyStatelessToken(token) {
+  if (!token || !token.startsWith('ro.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data || !data.r || !data.i || Number(data.e) < Date.now()) return null;
+    return { role: data.r, user_id: Number(data.i) };
+  } catch {
+    return null;
+  }
+}
 
 function parseCookies(cookieHeader) {
   const cookies = {};
@@ -16,15 +50,22 @@ function parseCookies(cookieHeader) {
 }
 
 async function createSession(res, role, userId) {
-  const token = crypto.randomBytes(32).toString('hex');
-  const nowIso = new Date().toISOString();
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400 * 1000).toISOString();
+  const expiresMs = Date.now() + SESSION_DAYS * 86400 * 1000;
+  let token;
 
-  await execute('DELETE FROM sessions WHERE expires_at < ?', [nowIso]);
-  await execute(
-    'INSERT INTO sessions (token, role, user_id, expires_at, created_at) VALUES (?, ?, ?, ?, ?)',
-    [token, role, userId, expiresAt, nowIso]
-  );
+  if (READ_ONLY_MODE) {
+    // Zero database writes in Read-Only Showcase Mode
+    token = signStatelessToken(role, userId, expiresMs);
+  } else {
+    token = crypto.randomBytes(32).toString('hex');
+    const nowIso = new Date().toISOString();
+    const expiresAt = new Date(expiresMs).toISOString();
+    await execute('DELETE FROM sessions WHERE expires_at < ?', [nowIso]);
+    await execute(
+      'INSERT INTO sessions (token, role, user_id, expires_at, created_at) VALUES (?, ?, ?, ?, ?)',
+      [token, role, userId, expiresAt, nowIso]
+    );
+  }
 
   const isProd = process.env.NODE_ENV === 'production';
   const cookieParts = [
@@ -42,7 +83,7 @@ async function createSession(res, role, userId) {
 async function destroySession(req, res) {
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[SESSION_COOKIE];
-  if (token) {
+  if (token && !token.startsWith('ro.') && !READ_ONLY_MODE) {
     await execute('DELETE FROM sessions WHERE token = ?', [token]);
   }
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
@@ -55,16 +96,24 @@ async function attachAuth(req, _res, next) {
     const token = cookies[SESSION_COOKIE];
     if (!token) return next();
 
-    const session = await queryOne(
-      'SELECT token, role, user_id, expires_at FROM sessions WHERE token = ?',
-      [token]
-    );
-    if (!session) return next();
-
-    if (new Date(session.expires_at).getTime() < Date.now()) {
-      await execute('DELETE FROM sessions WHERE token = ?', [token]);
-      return next();
+    let session = null;
+    if (token.startsWith('ro.')) {
+      session = verifyStatelessToken(token);
+    } else {
+      const dbSession = await queryOne(
+        'SELECT token, role, user_id, expires_at FROM sessions WHERE token = ?',
+        [token]
+      );
+      if (dbSession) {
+        if (new Date(dbSession.expires_at).getTime() < Date.now()) {
+          if (!READ_ONLY_MODE) await execute('DELETE FROM sessions WHERE token = ?', [token]);
+        } else {
+          session = { role: dbSession.role, user_id: Number(dbSession.user_id) };
+        }
+      }
     }
+
+    if (!session) return next();
 
     if (session.role === 'admin') {
       const admin = await queryOne(

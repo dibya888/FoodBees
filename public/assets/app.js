@@ -179,6 +179,19 @@ window.FoodBees = (() => {
 
     try {
       const me = await api('/api/auth/me');
+      window.__fbReadOnly = Boolean(me.read_only);
+      if (me.read_only && !document.getElementById('showcaseStrip')) {
+        const strip = document.createElement('div');
+        strip.id = 'showcaseStrip';
+        strip.className = 'showcase-strip';
+        strip.innerHTML = `
+          <div class="container showcase-strip-inner">
+            <span>READ-ONLY SHOWCASE MODE &mdash; Database is locked; new entries &amp; status changes are disabled.</span>
+            <a href="/login">Explore via Predefined Demo Accounts &rarr;</a>
+          </div>
+        `;
+        host.appendChild(strip);
+      }
       const authBox = document.getElementById('navAuthActions');
       if (me.authenticated) {
         const dashHref =

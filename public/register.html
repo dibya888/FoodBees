@@ -35,6 +35,7 @@
       <div class="auth-box" style="max-width:600px;">
         <h2 style="font-size:1.55rem;margin-bottom:4px;">Create Account</h2>
         <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:18px;">Choose your role below to configure your registration form.</p>
+        <div id="regLockNotice"></div>
 
         <div class="segmented" id="roleSwitch">
           <button type="button" data-role="donor" class="active">Donor Account</button>
@@ -118,7 +119,21 @@
   <div id="site-footer"></div>
   <script src="/assets/app.js"></script>
   <script>
-    FoodBees.initNavbar('/register');
+    FoodBees.initNavbar('/register').then((me) => {
+      if (me && me.read_only) {
+        document.getElementById('regLockNotice').innerHTML = `
+          <div class="notice" style="margin-bottom:16px;">
+            <strong>Showcase Mode: Registration Locked</strong>
+            <p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-2);">
+              New signups are disabled while the database is locked. <a href="/login" style="font-weight:600;text-decoration:underline;">Sign in with a predefined demo account</a> to explore Donor, Volunteer, and Admin portals.
+            </p>
+          </div>
+        `;
+        document.querySelectorAll('#registerForm input, #registerForm select, #registerForm textarea, #registerForm button').forEach((el) => {
+          el.disabled = true;
+        });
+      }
+    });
     FoodBees.initFooter();
     FoodBees.populateAreaSelect(document.getElementById('area'), false, 'Bashundhara R/A');
 
@@ -155,6 +170,10 @@
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (window.__fbReadOnly) {
+        FoodBees.showToast('Registration is locked in Read-Only Showcase Mode.', 'error');
+        return;
+      }
       if (document.getElementById('password').value !== document.getElementById('confirmPassword').value) {
         FoodBees.showToast('Passwords do not match.', 'error');
         return;

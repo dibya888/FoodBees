@@ -216,7 +216,18 @@
 
   <script src="/assets/app.js"></script>
   <script>
-    FoodBees.initNavbar('/');
+    FoodBees.initNavbar('/').then((me) => {
+      if (me && me.read_only) {
+        const cForm = document.getElementById('contactForm');
+        if (cForm) {
+          cForm.insertAdjacentHTML(
+            'beforebegin',
+            '<div class="notice" style="margin-bottom:14px;"><strong>Showcase Mode: Form Locked</strong><p style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-2);">Contact submissions are disabled while read-only mode is active.</p></div>'
+          );
+          cForm.querySelectorAll('input, textarea, button').forEach((el) => { el.disabled = true; });
+        }
+      }
+    });
     FoodBees.initFooter();
 
     async function loadPublicStats() {

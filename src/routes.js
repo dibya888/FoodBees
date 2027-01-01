@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const {
   isPostgres,
+  READ_ONLY_MODE,
   queryAll,
   queryOne,
   execute,
@@ -35,6 +36,16 @@ async function logEvent(donationId, actorRole, actorName, status, note = '') {
   );
 }
 
+// Global Read-Only Showcase Lock: blocks all DB writes & status changes while allowing login/logout + full read inspection
+router.use((req, res, next) => {
+  if (!READ_ONLY_MODE) return next();
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  if (req.path === '/auth/login' || req.path === '/auth/logout') return next();
+  return res.status(403).json({
+    error: 'Read-only showcase mode is active. Database changes, new entries, and status updates are locked.',
+  });
+});
+
 // ---------- Public Endpoints ----------
 
 router.get('/health', (_req, res) => {
@@ -42,6 +53,7 @@ router.get('/health', (_req, res) => {
     ok: true,
     service: 'FoodBees: A Web Application for Distributing the Leftover Food to Underprivileged People of Dhaka City',
     database: isPostgres ? 'postgresql' : 'sqlite',
+    read_only: READ_ONLY_MODE,
   });
 });
 
@@ -126,8 +138,10 @@ router.post(
 // ---------- Authentication Endpoints ----------
 
 router.get('/auth/me', (req, res) => {
-  if (!req.auth) return res.json({ authenticated: false, user: null, role: null });
-  res.json({ authenticated: true, role: req.auth.role, user: req.auth.user });
+  if (!req.auth) {
+    return res.json({ authenticated: false, user: null, role: null, read_only: READ_ONLY_MODE });
+  }
+  res.json({ authenticated: true, role: req.auth.role, user: req.auth.user, read_only: READ_ONLY_MODE });
 });
 
 router.post(
@@ -281,6 +295,27 @@ router.post(
   asyncHandler(async (req, res) => {
     await destroySession(req, res);
     res.json({ ok: true });
+  })
+);
+
+router.post(
+  '/auth/change-password',
+  requireApiRole(['donor', 'volunteer']),
+  asyncHandler(async (req, res) => {
+    const currentPassword = String(req.body.current_password || '');
+    const newPassword = String(req.body.new_password || '');
+    if (!currentPassword || newPassword.length < 6) {
+      return res.status(400).json({ error: 'Current password and a new password (min 6 characters) are required.' });
+    }
+    const user = await queryOne('SELECT id, password_hash FROM users WHERE id = ?', [req.auth.id]);
+    if (!user || !bcrypt.compareSync(currentPassword, user.password_hash)) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
+    }
+    await execute('UPDATE users SET password_hash = ? WHERE id = ?', [
+      bcrypt.hashSync(newPassword, 10),
+      req.auth.id,
+    ]);
+    res.json({ ok: true, message: 'Password updated successfully.' });
   })
 );
 
